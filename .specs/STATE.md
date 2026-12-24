@@ -96,13 +96,29 @@
 - **Status**: active
 - **Amends**: `AD-011` (orçamento só por categoria) e a decisão 1.3 de `docs/PLANEJAMENTO.md`.
 
+### AD-013
+- **Decision**: Autenticação por sessão guardada no PostgreSQL (Spring Session JDBC), com cookie `HttpOnly`, `Secure` e `SameSite` que leva só um código aleatório. Nenhum JWT na v1. Com proteção CSRF, troca do código no login e encerramento de uma ou de todas as sessões do usuário. Qualquer forma de entrar termina na mesma sessão e no mesmo `UserId` interno, que nunca é o e-mail nem o id de um provedor externo.
+- **Reason**: O dono do produto não quer token de acesso visível nas requisições do navegador e quer a autenticação bem estruturada já na v1. Com um só backend (`AD-004`), a sessão dá ao navegador a mesma proteção de um BFF, com revogação imediata e menos código próprio. Deixa aberta a entrada futura de um provedor de identidade ao lado do login direto.
+- **Trade-off**: Descartados JWT curto com refresh token, com o access token em memória ou em cookie (o JWT aparece no inspecionar, e emissão, rotação e revogação seriam código próprio), BFF separado com JWT (mais um componente, contra a `AD-004`) e provedor de identidade já na v1 (mais um serviço para operar). Custo aceito: proteção CSRF, uma consulta ao banco por pedido, e front-end e API no mesmo domínio principal ou atrás de um proxy. JWT pode entrar depois só para app móvel ou servidor MCP.
+- **Scope**: Módulo `identity`, schema, API (etapa 6), front-end (etapa 8) e deploy (etapa 9).
+- **Date**: 2026-12-24
+- **Status**: active
+
+### AD-014
+- **Decision**: Isolamento em duas barreiras. No código, todo acesso a dados financeiros exige `UserId`, que vem sempre da sessão (`AD-013`), nunca da URL, do corpo do pedido ou do LLM. No banco, Row Level Security nas tabelas dos módulos `transactions` e `budgeting`, com o usuário informado por configuração local da transação; sem usuário informado, nenhuma linha aparece. As tabelas de `identity` ficam fora do RLS. Dois usuários de banco: um só para migrations e outro, sem privilégios especiais, para a aplicação. Item de outro usuário responde 404. A v1 tem um só papel, sem administrador.
+- **Reason**: São dados financeiros de vários usuários (`AD-002`), e um `where` esquecido vazaria dados. As chaves compostas (4.10) impedem gravar dados misturados, mas não ler dados alheios. Ativar o RLS com o banco vazio custa menos do que depois.
+- **Trade-off**: Descartados isolamento só no código (um esquecimento vira vazamento) e filtro automático do Hibernate com `@TenantId` (pouco visível; cobertura de SQL nativo não confirmada na documentação). Custo aceito: dois usuários de banco, configuração a cada transação e risco de dados "sumirem" por erro de configuração. Superusuário e, por padrão, o dono da tabela ignoram o RLS, por isso a aplicação não pode usar nenhum dos dois.
+- **Scope**: Schema e migrations, repositórios, API, ferramentas da IA, `compose.yml`, deploy e testes (dois usuários tentando ler, alterar e excluir dados um do outro, e um teste que prova o RLS sem `where`).
+- **Date**: 2026-12-24
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: nenhuma (etapas 0 a 11 de decisões do projeto)
-- **Phase / Slice**: Etapa 5 - segurança, a iniciar (etapas 0 a 4 concluídas)
-- **Completed**: skill tlc-spec-driven instalada, `docs/PLANEJAMENTO.md`, `.specs/STATE.md`, `/continuar`, decisões até a 4.10 registradas em `docs/PLANEJAMENTO.md`
+- **Phase / Slice**: Etapa 6 - API, a iniciar (etapas 0 a 5 concluídas)
+- **Completed**: skill tlc-spec-driven instalada, `docs/PLANEJAMENTO.md`, `.specs/STATE.md`, `/continuar`, decisões até a 5.8 registradas em `docs/PLANEJAMENTO.md`
 - **In-progress** (file:line): none
-- **Next step**: etapa 5 (segurança), decisão 5.1: autenticação; depois autorização e isolamento (Row Level Security), segredos, limite de abuso e LGPD (exclusão da conta)
+- **Next step**: etapa 6 (API), decisão 6.1: convenções e versionamento; depois formato de erro, paginação, documentação (OpenAPI) e endpoints
 - **Blockers**: none
-- **Uncommitted files**: `docs/`, `.specs/`, `.claude/`, `.agents/` e `CLAUDE.md` (nada commitado desde 029acdf)
+- **Uncommitted files**: `.agents/`, `.claude/` e `Claude outputs/` não versionados. Etapas 0 a 5 commitadas, sem push
 - **Branch**: main

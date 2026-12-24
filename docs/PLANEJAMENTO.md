@@ -9,8 +9,8 @@ Decisões difíceis de reverter ficam em `.specs/STATE.md` (`AD-NNN`). Aqui entr
 - [x] Etapa 2. Arquitetura — concluída
 - [x] Etapa 3. Backend — concluída
 - [x] Etapa 4. Dados — concluída
-- [ ] Etapa 5. Segurança — em andamento
-- [ ] Etapa 6. API — pendente
+- [x] Etapa 5. Segurança — concluída
+- [ ] Etapa 6. API — em andamento
 - [ ] Etapa 7. Inteligência artificial — pendente
 - [ ] Etapa 8. Front-end — pendente
 - [ ] Etapa 9. Qualidade, entrega e forma de trabalho — pendente
@@ -46,14 +46,29 @@ Decisões difíceis de reverter ficam em `.specs/STATE.md` (`AD-NNN`). Aqui entr
 - 4.6 (2026-12-23): categorias sempre do usuário, copiadas da lista padrão no cadastro; v1 com criar, renomear, inativar e mover lançamentos (revisto na 4.10). Ver AD-010. Acrescenta o CRUD de categorias ao escopo da 1.3.
 - 4.7 (2026-12-23): receitas entram na v1, com tabela `transactions` e `kind`. Ver AD-011. Atualiza a 1.3 (a v1 passa a incluir receitas e saldo no resumo mensal) e renomeia o módulo `spending` para `transactions`. Receitas recorrentes, metas e importação de extrato seguem fora.
 - 4.8 (2026-12-24): orçamento do mês com total, meta de gastos opcional e divisão opcional por categoria. Ver AD-012. Atualiza a 1.3.
-- 4.9 (2026-12-24): exclusão de verdade (`DELETE`) para lançamentos e orçamentos (categorias são inativadas, ver 4.10), sempre com confirmação que mostra o item exato, inclusive quando pedida à IA. Marcar como excluído (`deleted_at`) e tabela de histórico descartados; lixeira pode entrar depois por migration. Exclusão da conta: etapa 5.
+- 4.9 (2026-12-24): exclusão de verdade (`DELETE`) para lançamentos e orçamentos (categorias são inativadas, ver 4.10), sempre com confirmação que mostra o item exato, inclusive quando pedida à IA (que só exclui lançamentos, ver 5.8). Marcar como excluído (`deleted_at`) e tabela de histórico descartados; lixeira pode entrar depois por migration. Exclusão da conta: etapa 5.
 - 4.10 (2026-12-24): chaves estrangeiras compostas com `user_id`, também entre módulos (como `(user_id, category_id, kind)`), para o banco recusar mistura de dados entre usuários; o código também confere o dono. Chaves só dentro do módulo e chaves simples descartadas. Categoria não é apagada, só inativada, com mover lançamentos opcional: ver AD-010. Row Level Security: avaliar na etapa 5.
+- 5.1 (2026-12-24): sessão no PostgreSQL com cookie `HttpOnly`, sem JWT na v1. Ver AD-013.
+- 5.2 (2026-12-24): entrada na v1 por e-mail e senha, com confirmação de e-mail para ativar a conta e recuperação de senha por link de uso único e curta duração (trocar a senha encerra todas as sessões). A credencial fica separada dos dados do usuário, para aceitar senha, provedor externo ou ambos; contas nunca são unidas só pelo e-mail sem confirmação. Google já na v1 e só Google descartados. Acrescenta confirmação e recuperação ao escopo da 1.3. No desenvolvimento, caixa de e-mail falsa local.
+- 5.3 (2026-12-24): senha com hash Argon2id (algoritmo gravado junto do hash, para poder trocar depois), de 15 a 128 caracteres, com espaços e acentos, sem regras de composição nem troca periódica. No cadastro e na troca, bloqueio de senhas vazadas via Have I Been Pwned (só os 5 primeiros caracteres de um hash da senha saem do sistema), com lista local de senhas comuns se o serviço cair. A tela permite colar, usar gerenciador e mostrar a senha. Mínimo de 8 e bcrypt com regras de composição descartados (NIST SP 800-63B-4 e OWASP). Biblioteca do Argon2id: escolher na fatia, após consultar as docs.
+- 5.4 (2026-12-24): isolamento por `UserId` obrigatório no código mais Row Level Security nas tabelas financeiras; sem perfil de administrador na v1. Ver AD-014.
+- 5.5 (2026-12-24): segredos em variáveis de ambiente, com `.env` local fora do Git e `.env.example` versionado só com nomes e valores fictícios. Sem valor padrão: faltando um segredo, a aplicação não sobe e diz o nome. Chaves diferentes para desenvolvimento e produção, com limite de gasto na OpenAI se a conta permitir. Logs nunca registram segredos, senhas, cookies, áudio nem o texto falado. Se vazar, trocar a chave primeiro. Cofre de segredos e segredos criptografados no repositório descartados.
+- 5.6 (2026-12-24): limites de abuso com contadores no PostgreSQL, atrás de uma interface para permitir a troca por Redis no futuro. Valores iniciais, em configuração: login com 5 falhas seguidas por conta gera espera de 1 minuto, que dobra até 15, sem bloqueio permanente; 3 e-mails por hora por endereço em cadastro, confirmação e recuperação; limite por IP em ambos (valor a definir na fatia); IA e voz com 50 pedidos por dia por usuário, áudio de até 60 segundos e texto de até 500 caracteres; teto diário de gasto com IA no sistema, que pausa a IA e mantém o registro manual. Excesso responde 429 com o tempo de espera. Login, cadastro e recuperação não revelam se o e-mail existe. Sem CAPTCHA na v1. Contadores em memória e Redis já na v1 descartados. Candidato: Bucket4j (suporte ao Boot 4.2 a confirmar na fatia; senão, tabela própria).
+- 5.7 (2026-12-24): exclusão da conta imediata e definitiva, com senha pedida de novo, oferta de baixar os dados antes, encerramento das sessões e e-mail de confirmação. Exportação de lançamentos, categorias e orçamentos entra na v1 (acrescenta à 1.3). Áudio nunca é gravado, e a transcrição não é guardada, só o lançamento confirmado. À OpenAI vai o mínimo, sem nome nem e-mail, com `store=false`. Aviso de privacidade no cadastro e consentimento antes do primeiro uso de voz ou IA; quem recusa usa o registro manual. Desativar com prazo de 7 dias e anonimizar descartados.
+- 5.8 (2026-12-24): a IA serve só para operações financeiras. Pode registrar, alterar e excluir lançamentos, sempre com confirmação; resumir e responder perguntas, com números calculados pelo código; consultar categorias e orçamentos; e criar uma categoria quando não existir uma adequada, também com confirmação. Só pela tela: renomear, inativar e reativar categorias, mover lançamentos em lote, criar, alterar e excluir orçamentos, conta, senha, perfil, privacidade e exportação. O bloqueio é no código: a IA não recebe ferramentas de configuração. Restringe o alcance da IA na AD-010, na AD-012 e na 4.9. IA alterando orçamento e IA sem acesso a categorias e orçamentos descartados.
 
 ## Adiadas
 
 - Repositório único ou separados para back-end e front-end, e fluxo de branches: etapa 9. A direção de front-end separado já foi declarada e entra na etapa 8.
 
 - Metas de economia (a meta mensal de gastos entrou na 4.8), gastos e receitas recorrentes, importação de extrato, alertas e famílias ou grupos: ficam fora da v1 (as receitas entraram na 4.7), mas fazem parte da visão final. Retomar ao montar as fases posteriores do roadmap (etapa 10). Na etapa 4, modelar o banco para recebê-los sem refazer.
+- Login com Google (primeiro candidato após a v1): retomar no roadmap (etapa 10).
+- Serviço de envio de e-mail em produção: etapa 9.
+- Ferramenta que procura segredos antes do commit e no CI: etapas 9 e 11. Local dos segredos em produção (painel da hospedagem): etapa 9.
+- Redis para os contadores de limite (e, se fizer sentido, sessões e cache): retomar quando houver mais de uma instância ou o PostgreSQL pesar; entra como fase posterior no roadmap (etapa 10).
+- Cota de IA e valor do teto diário: revisar com o custo real dos modelos na etapa 7.
+- Revisão jurídica do aviso de privacidade e da transferência internacional de dados (LGPD): antes de abrir ao público.
+- Prazo de expiração dos backups, que define quando os dados de uma conta excluída somem de vez: etapa 9.
 
 ## Direções declaradas, ainda sem decisão
 
