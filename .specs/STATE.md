@@ -3,122 +3,158 @@
 ## Decisions
 
 ### AD-001
-- **Decision**: Recomeçar a base do projeto do zero no mesmo repositório; o código atual fica preservado na tag `v0-bootcamp`.
-- **Reason**: O código atual é uma demonstração do Spring AI com domínio de 4 campos, e as decisões das etapas 1 a 9 vão substituir quase tudo. Um esqueleto limpo nasce das decisões em vez de herdar problemas já conhecidos.
-- **Trade-off**: Descartadas "evoluir o código atual" (refatoração constante, histórico misturado) e "repositório novo" (perde o histórico de commits). Custo aceito: cerca de uma fatia a mais antes de ter algo rodando. Reaproveitáveis: `compose.yml`, o prompt de transcrição em português e o desenho do fluxo de voz.
-- **Scope**: Todo o projeto. O repositório do front-end será decidido nas etapas 8 e 9.
+- **Decision**: Restart the codebase from scratch in the same repository; the current code is preserved under the `v0-bootcamp` tag.
+- **Reason**: The current code is a Spring AI demo with a 4-field domain, and the decisions of stages 1 to 9 will replace almost everything. A clean skeleton is born from the decisions instead of inheriting known problems.
+- **Trade-off**: Discarded "evolve the current code" (constant refactoring, mixed history) and "new repository" (loses the commit history). Accepted cost: about one extra slice before having something running. Reusable: `compose.yml`, the Portuguese transcription prompt and the design of the voice flow.
+- **Scope**: The whole project. The front-end repository will be decided in stages 8 and 9.
 - **Date**: 2026-12-23
 - **Status**: active
 
 ### AD-002
-- **Decision**: Produto multiusuário: cada usuário tem conta própria e acessa apenas os seus dados. O dono do dado é sempre uma entidade (não um texto solto), para permitir grupos ou famílias no futuro.
-- **Reason**: Autenticação, autorização e isolamento de dados são o diferencial esperado de um portfólio backend, e a LGPD passa a ser relevante de verdade.
-- **Trade-off**: Descartados "usuário único sem login" (muda todos os dados e consultas depois) e "famílias desde o início" (papéis, convites e visibilidade ampliam demais a primeira versão). Custo aceito: mais trabalho na v1 (cadastro, login, isolamento).
-- **Scope**: Dados, segurança, API e IA (as tools do LLM também respeitam o usuário).
+- **Decision**: Multi-user product: each user has their own account and accesses only their own data. The owner of the data is always an entity (not a loose string), to allow groups or families in the future.
+- **Reason**: Authentication, authorization and data isolation are what is expected to set a backend portfolio apart, and LGPD (Brazilian data protection law) becomes truly relevant.
+- **Trade-off**: Discarded "single user without login" (changes all data and queries later) and "families from the start" (roles, invitations and visibility widen the first version too much). Accepted cost: more work in v1 (sign-up, login, isolation).
+- **Scope**: Data, security, API and AI (the LLM tools also respect the user).
 - **Date**: 2026-12-23
 - **Status**: active
 
 ### AD-003
-- **Decision**: Preparar o terreno para internacionalização sem implementá-la na v1: dinheiro guardado em unidade menor com código de moeda ISO; datas em UTC com fuso e idioma (`pt-BR`) no perfil do usuário; erros da API como códigos estáveis, sem texto traduzido; categorias identificadas por chave; textos do front-end sempre via biblioteca de i18n; idioma de transcrição, prompts e respostas da IA como parâmetros.
-- **Reason**: O público inicial é o Brasil, mas a visão final inclui outros países. Essas escolhas custam pouco agora e evitam migração de dados e reescrita de textos e prompts depois.
-- **Trade-off**: Descartado "ignorar internacionalização por enquanto", que é mais simples agora, mas obriga a migrar todos os valores e a refazer textos e prompts. Custo aceito: um campo de moeda e de idioma a mais, e disciplina nos textos. Multi-idioma, multi-moeda e regras legais por país ficam fora da v1.
-- **Scope**: Dados (etapa 4), API (etapa 6), IA (etapa 7) e front-end (etapa 8).
+- **Decision**: Prepare the ground for internationalization without implementing it in v1: money stored in minor units with an ISO currency code; dates in UTC with time zone and language (`pt-BR`) in the user profile; API errors as stable codes, without translated text; categories identified by key; front-end texts always through an i18n library; language of transcription, prompts and AI answers as parameters.
+- **Reason**: The initial audience is Brazil, but the final vision includes other countries. These choices cost little now and avoid data migration and rewriting of texts and prompts later.
+- **Trade-off**: Discarded "ignore internationalization for now", which is simpler today but forces migrating all values and redoing texts and prompts. Accepted cost: one extra currency and language field, and discipline with texts. Multi-language, multi-currency and country-specific legal rules are out of v1.
+- **Scope**: Data (stage 4), API (stage 6), AI (stage 7) and front-end (stage 8).
 - **Date**: 2026-12-23
 - **Status**: active
 
 ### AD-004
-- **Decision**: Monólito modular: um serviço e um deploy, com módulos de fronteira rígida (usuários, gastos, orçamento, IA e voz). Cada módulo só usa a interface pública dos outros, verificada por teste automático. As ferramentas do LLM são um adaptador fino sobre os use cases, nunca anotações neles, e o módulo de IA e voz chama o núcleo por uma interface. Um servidor MCP será acrescentado depois como mais um adaptador de entrada, sem mexer nos use cases.
-- **Reason**: Uma pessoa desenvolve, a v1 é pequena e registrar um gasto precisa de uma transação única no banco. Fronteiras rígidas deixam a extração do módulo de IA como um serviço separado, ou como servidor MCP, barata quando houver motivo.
-- **Trade-off**: Descartados "dois serviços desde já" (autenticação entre serviços, dois deploys e gravação atravessando a rede, cedo demais) e "microsserviços completos" (infraestrutura excessiva e risco de não terminar). Custo aceito: o portfólio mostra distribuição só como possibilidade, e as fronteiras dependem de disciplina e de testes.
-- **Scope**: Todos os módulos e a estrutura de pacotes. Um servidor MCP e a extração do módulo de IA entram no roadmap como fatias futuras.
+- **Decision**: Modular monolith: one service and one deployment, with modules that have strict boundaries (users, expenses, budget, AI and voice). Each module only uses the public interface of the others, verified by an automated test. The LLM tools are a thin adapter over the use cases, never annotations on them, and the AI and voice module calls the core through an interface. An MCP server will be added later as one more input adapter, without touching the use cases.
+- **Reason**: One person develops it, v1 is small and recording an expense needs a single database transaction. Strict boundaries make it cheap to extract the AI module as a separate service, or as an MCP server, when there is a reason.
+- **Trade-off**: Discarded "two services from the start" (authentication between services, two deployments and writes crossing the network, too early) and "full microservices" (excessive infrastructure and risk of not finishing). Accepted cost: the portfolio shows distribution only as a possibility, and the boundaries depend on discipline and tests.
+- **Scope**: All modules and the package structure. An MCP server and the extraction of the AI module go into the roadmap as future slices.
 - **Date**: 2026-12-23
 - **Status**: active
 
 ### AD-005
-- **Decision**: Cada módulo segue arquitetura hexagonal com DDD pragmático: `domain`, `application` e `infrastructure`. O domínio é rico só onde há regra de negócio (como `Money` e o orçamento) e não conhece Spring nem JPA. Só ganha porta (interface) o que o domínio precisa, como repositórios. Módulos que são só CRUD ficam simples.
-- **Reason**: Mantém o que o código atual tinha de bom (domínio isolado, repositório como porta) e acrescenta o que faltava, que é regra no domínio, testável sem Spring nem banco. Encaixa com o adaptador de ferramentas da IA e com a extração futura (`AD-004`).
-- **Trade-off**: Descartados fatias verticais (a regra se mistura com acesso a dados), DDD completo (cerimônia sem retorno num domínio pequeno) e camadas clássicas (regra espalhada em services, o problema do código atual). Custo aceito: mais classes que o necessário em módulos simples.
-- **Scope**: Todos os módulos. Identificadores (`UUID` ou tipos fortes) ficam para a etapa 4.
+- **Decision**: Each module follows hexagonal architecture with pragmatic DDD: `domain`, `application` and `infrastructure`. The domain is rich only where there is a business rule (such as `Money` and the budget) and knows nothing about Spring or JPA. Only what the domain needs gets a port (interface), such as repositories. Modules that are just CRUD stay simple.
+- **Reason**: Keeps what was good in the current code (isolated domain, repository as a port) and adds what was missing, which is rules in the domain, testable without Spring or a database. Fits the AI tool adapter and the future extraction (`AD-004`).
+- **Trade-off**: Discarded vertical slices (the rule gets mixed with data access), full DDD (ceremony without return in a small domain) and classic layers (rules spread across services, the problem of the current code). Accepted cost: more classes than necessary in simple modules.
+- **Scope**: All modules. Identifiers (`UUID` or strong types) are left for stage 4.
 - **Date**: 2026-12-23
 - **Status**: active
 
 ### AD-006
-- **Decision**: Quatro módulos: `identity` (usuários, cadastro, login, perfil com idioma e fuso), `transactions` (gastos, receitas e categorias; chamava-se `spending` até a `AD-011`), `budgeting` (orçamento mensal por categoria e resumo mensal) e `assistant` (voz, IA, perguntas em linguagem natural e adaptador de ferramentas). Dependências permitidas: `budgeting` usa `transactions`; `assistant` usa `transactions` e `budgeting`; todos usam `identity` apenas para saber quem é o usuário. Existe um núcleo compartilhado mínimo (`Money`, identificador de usuário), sem regra de negócio. Ninguém depende de `assistant`.
-- **Reason**: O corte segue os conceitos do produto e deixa o `assistant` como folha da árvore de dependências, o formato que a extração futura como serviço ou servidor MCP pede (`AD-004`).
-- **Trade-off**: Descartados três módulos (`finance` juntando gastos e orçamento cresce demais e é caro de dividir depois) e corte mais fino com categorias e resumos separados (cerimônia sem retorno na v1). Custo aceito: o resumo mensal em `budgeting` depende de `transactions`, e essa fronteira precisa ser bem definida.
-- **Scope**: Estrutura de pacotes, testes de fronteira, API, modelo de dados e IA. As categorias ficam em `transactions` (decidido na etapa 4, `AD-010`).
+- **Decision**: Four modules: `identity` (users, sign-up, login, profile with language and time zone), `transactions` (expenses, income and categories; it was called `spending` until `AD-011`), `budgeting` (monthly budget by category and monthly summary) and `assistant` (voice, AI, natural-language questions and tool adapter). Allowed dependencies: `budgeting` uses `transactions`; `assistant` uses `transactions` and `budgeting`; all of them use `identity` only to know who the user is. There is a minimal shared kernel (`Money`, user identifier), with no business rules. Nothing depends on `assistant`.
+- **Reason**: The cut follows the product concepts and leaves `assistant` as a leaf of the dependency tree, the shape that a future extraction as a service or MCP server calls for (`AD-004`).
+- **Trade-off**: Discarded three modules (`finance` joining expenses and budget grows too much and is expensive to split later) and a finer cut with separate categories and summaries (ceremony without return in v1). Accepted cost: the monthly summary in `budgeting` depends on `transactions`, and that boundary must be well defined.
+- **Scope**: Package structure, boundary tests, API, data model and AI. Categories live in `transactions` (decided in stage 4, `AD-010`).
 - **Date**: 2026-12-23
 - **Status**: active
 
 ### AD-007
-- **Decision**: Stack em Java 25 (LTS mais recente), Spring Boot 4.2.x e Spring AI 2.1.x, com o Spring Modulith 2.2.x como candidato às fronteiras (ainda a confirmar). Os patches exatos serão verificados nas docs atuais via Context7 antes de entrarem no build.
-- **Reason**: Projeto novo, sem migração a pagar. A linha mais recente evita migrar logo no início, o Spring AI 2.1 exige o Boot 4.2 e traz o suporte MCP mais novo, útil ao adaptador planejado em `AD-004`.
-- **Trade-off**: Descartados Boot 4.1 com Spring AI 2.0 (uma linha atrás, suporte termina antes e a migração depois mexe na API de IA) e Java 21 (sem ganho, já que o Boot 4.2 aceita o 25). Custo aceito: versões lançadas em novembro de 2026, com menos material publicado e risco de bugs iniciais.
-- **Scope**: Todo o back-end. Ferramenta de build e bibliotecas ficam nas decisões 3.2 e 3.3.
+- **Decision**: Stack on Java 25 (latest LTS), Spring Boot 4.2.x and Spring AI 2.1.x, with Spring Modulith 2.2.x as the candidate for the boundaries (still to be confirmed). Exact patches will be checked in the current docs via Context7 before going into the build.
+- **Reason**: New project, no migration to pay for. The most recent line avoids migrating right at the start, Spring AI 2.1 requires Boot 4.2 and brings the newest MCP support, useful for the adapter planned in `AD-004`.
+- **Trade-off**: Discarded Boot 4.1 with Spring AI 2.0 (one line behind, support ends earlier and the later migration touches the AI API) and Java 21 (no gain, since Boot 4.2 accepts 25). Accepted cost: versions released in November 2026, with less published material and risk of early bugs.
+- **Scope**: The whole back-end. Build tool and libraries are covered by decisions 3.2 and 3.3.
 - **Date**: 2026-12-23
 - **Status**: active
+
 ### AD-008
-- **Decision**: Banco de dados PostgreSQL, rodando em container no desenvolvimento via `compose.yml`.
-- **Reason**: Tipo `uuid` nativo (preferência declarada por `UUID`), Row Level Security como camada opcional de isolamento por usuário (`AD-002`), tipos de data com fuso (`AD-003`) e mais opções de hospedagem gratuita ou barata para portfólio.
-- **Trade-off**: Descartados MySQL (já conhecido e com compose pronto, mas sem `uuid` nativo, sem Row Level Security e com menos hospedagem) e H2 ou SQLite embarcado (não servem para multiusuário real, e testar em banco diferente do real esconde bugs). Custo aceito: ajustar o `compose.yml` e sair do banco já conhecido.
-- **Scope**: Persistência de todos os módulos, versionamento do schema, testes de integração e deploy.
+- **Decision**: PostgreSQL database, running in a container in development through `compose.yml`.
+- **Reason**: Native `uuid` type (stated preference for `UUID`), Row Level Security as an optional layer of per-user isolation (`AD-002`), date types with time zone (`AD-003`) and more free or cheap hosting options for a portfolio.
+- **Trade-off**: Discarded MySQL (already known and with a ready compose file, but without native `uuid`, without Row Level Security and with less hosting) and embedded H2 or SQLite (not suitable for real multi-user, and testing on a database other than the real one hides bugs). Accepted cost: adjust `compose.yml` and leave the familiar database.
+- **Scope**: Persistence of all modules, schema versioning, integration tests and deployment.
 - **Date**: 2026-12-23
 - **Status**: active
+
 ### AD-009
-- **Decision**: Identificadores como `UUID` versão 7 (coluna `uuid` no PostgreSQL), gerados pela aplicação para o domínio já nascer com o id (o `DEFAULT uuidv7()` do banco fica só como reserva). No Java, tipos fortes por entidade (`UserId`, `TransactionId`, `CategoryId`), como `record` que envolve o `UUID`.
-- **Reason**: O `UUID` não é adivinhável, o que importa num sistema multiusuário (`AD-002`), e o v7 mantém o índice da chave primária eficiente. Os tipos fortes fazem o compilador acusar ids trocados, risco real nas ferramentas do LLM, que recebem vários ids. Completa a `AD-005`.
-- **Trade-off**: Descartados `UUID` v4 (índice fragmenta, sem ganho), `UUID` cru no Java (aceita ids trocados sem erro) e id sequencial (adivinhável, contra a preferência declarada). Custo aceito: um `record` por entidade, conversão nos mappers e uma biblioteca pequena para gerar o v7 (a escolher no esqueleto, após consultar a documentação), já que o Java 25 não traz gerador.
-- **Scope**: Todas as entidades, o schema, a API e as ferramentas da IA.
+- **Decision**: Identifiers are `UUID` version 7 (`uuid` column in PostgreSQL), generated by the application so the domain is born with the id (the database `DEFAULT uuidv7()` is only a fallback). In Java, strong types per entity (`UserId`, `TransactionId`, `CategoryId`), as a `record` wrapping the `UUID`.
+- **Reason**: A `UUID` is not guessable, which matters in a multi-user system (`AD-002`), and v7 keeps the primary key index efficient. Strong types make the compiler catch swapped ids, a real risk in the LLM tools, which receive several ids. Completes `AD-005`.
+- **Trade-off**: Discarded `UUID` v4 (fragments the index, no gain), raw `UUID` in Java (accepts swapped ids without error) and sequential ids (guessable, against the stated preference). Accepted cost: one `record` per entity, conversion in the mappers and a small library to generate v7 (to be chosen in the skeleton, after consulting the documentation), since Java 25 has no generator.
+- **Scope**: All entities, the schema, the API and the AI tools.
 - **Date**: 2026-12-23
 - **Status**: active
+
 ### AD-010
-- **Decision**: Categorias são sempre do usuário. Ao criar a conta, ele recebe uma cópia da lista padrão do sistema, e cada categoria guarda a chave de origem (como `groceries`, ou nula se criada por ele) para tradução (`AD-003`) e para o LLM reconhecê-la mesmo renomeada. Na v1 o usuário pode criar, renomear, inativar e reativar categorias, e mover lançamentos entre elas. Categoria nunca é apagada (exceto na exclusão da conta, etapa 5). Inativar (`inactivated_at`) vale daqui em diante: ela sai das opções para novos lançamentos, inclusive na IA, e os antigos continuam nela. Mover é opcional, só para categoria ativa do mesmo tipo, com confirmação que mostra a quantidade. O tipo da categoria não muda. No orçamento (`AD-012`), a parte da categoria inativa vale até o fim do mês da inativação e depois aparece como "não distribuído". As categorias ficam no módulo `transactions` (`AD-006`, renomeado na `AD-011`). Cada categoria tem um tipo (gasto ou receita), e a lista padrão copiada no cadastro traz as duas (`AD-011`).
-- **Reason**: Atende o pedido de editar as categorias existentes sem alterar o que outros usuários veem, mantém o isolamento da `AD-002` e dá ao LLM sempre a lista do próprio usuário. Um único CRUD cobre o que o sistema entrega e o que o usuário cria.
-- **Trade-off**: Descartadas linhas compartilhadas com tabela de ajustes por usuário (toda consulta combina duas tabelas, complexidade sem ganho na v1), categorias fixas do sistema (não atendem o pedido), apagar categorias (perde histórico) e exigir mover os lançamentos antes de inativar (reescreve o passado e é difícil de desfazer). Custo aceito: categoria padrão nova no futuro exige migration que a copie para os usuários existentes, e categorias inativas continuam aparecendo nos meses antigos. Ciclo de vida revisto em 2026-12-24 (decisão 4.10).
-- **Scope**: Módulos `transactions` e `identity` (cópia no cadastro), banco, API, ferramentas da IA e roadmap (CRUD de categorias entra na v1).
+- **Decision**: Categories always belong to the user. When the account is created, the user gets a copy of the system's default list, and each category keeps its source key (such as `groceries`, or null if created by the user) for translation (`AD-003`) and so the LLM recognizes it even after a rename. In v1 the user can create, rename, inactivate and reactivate categories, and move transactions between them. A category is never deleted (except on account deletion, stage 5). Inactivating (`inactivated_at`) applies from then on: it leaves the options for new transactions, including in the AI, and old ones stay in it. Moving is optional, only to an active category of the same kind, with a confirmation that shows the count. A category's kind does not change. In the budget (`AD-012`), the share of an inactive category holds until the end of the month of inactivation and then shows as "unallocated". Categories live in the `transactions` module (`AD-006`, renamed in `AD-011`). Each category has a kind (expense or income), and the default list copied at sign-up includes both (`AD-011`).
+- **Reason**: Meets the request to edit existing categories without changing what other users see, keeps the isolation of `AD-002` and always gives the LLM the user's own list. A single CRUD covers what the system ships and what the user creates.
+- **Trade-off**: Discarded shared rows with a per-user override table (every query combines two tables, complexity without gain in v1), fixed system categories (do not meet the request), deleting categories (loses history) and requiring transactions to be moved before inactivating (rewrites the past and is hard to undo). Accepted cost: a new default category in the future needs a migration that copies it to existing users, and inactive categories keep showing in past months. Life cycle revised on 2026-12-24 (decision 4.10).
+- **Scope**: `transactions` and `identity` modules (copy at sign-up), database, API, AI tools and roadmap (category CRUD is part of v1).
 - **Date**: 2026-12-23
 - **Status**: active
+
 ### AD-011
-- **Decision**: Receitas entram na v1. Uma tabela `transactions` guarda gastos e receitas, com coluna `kind` (`EXPENSE` ou `INCOME`); `amount_minor` é sempre positivo e o `kind` dá o sinal. Cada categoria tem um tipo (`kind`), e o banco garante que a transação use categoria do mesmo tipo, com chave estrangeira composta `(category_id, kind)`. Orçamento mensal só considera gastos (forma definida na `AD-012`). O resumo mensal traz receitas, gastos e saldo. O módulo `spending` passa a se chamar `transactions`, e a data do lançamento é `occurred_on` (`DATE`). Receitas recorrentes, metas e importação de extrato continuam fora da v1.
-- **Reason**: Com receitas na v1, tabelas separadas teriam quase as mesmas colunas e o saldo exigiria juntar as duas. Uma tabela com `kind` evita a duplicação, e a chave composta impede no banco um gasto em categoria de receita.
-- **Trade-off**: Descartadas tabela só de gastos com receitas em outra tabela ou módulo (duplicação e saldo entre módulos) e adiar receitas (o usuário pediu na v1). Custo aceito: escopo maior da v1 (cadastro, resumo e voz com os dois tipos), regras exclusivas de gasto (orçamento) filtram por `kind`, e o rename do módulo mexe nas decisões `AD-006` e `AD-010`.
-- **Scope**: Escopo da v1 (1.3), módulos, schema, API, IA (etapa 7) e roadmap.
+- **Decision**: Income is part of v1. A `transactions` table stores expenses and income, with a `kind` column (`EXPENSE` or `INCOME`); `amount_minor` is always positive and `kind` gives the sign. Each category has a `kind`, and the database guarantees that a transaction uses a category of the same kind, with a composite foreign key `(category_id, kind)`. The monthly budget considers only expenses (shape defined in `AD-012`). The monthly summary shows income, expenses and balance. The `spending` module is renamed to `transactions`, and the transaction date is `occurred_on` (`DATE`). Recurring income, goals and statement import remain out of v1.
+- **Reason**: With income in v1, separate tables would have almost the same columns and the balance would require joining both. One table with `kind` avoids duplication, and the composite key stops, in the database, an expense in an income category.
+- **Trade-off**: Discarded an expenses-only table with income in another table or module (duplication and cross-module balance) and postponing income (the user asked for it in v1). Accepted cost: larger v1 scope (entry, summary and voice with both kinds), expense-only rules (budget) filter by `kind`, and the module rename touches decisions `AD-006` and `AD-010`.
+- **Scope**: v1 scope (1.3), modules, schema, API, AI (stage 7) and roadmap.
 - **Date**: 2026-12-23
 - **Status**: active
-- **Amends**: `AD-006` (nome do módulo) e `AD-010` (categorias com tipo); atualiza a decisão 1.3 de `docs/PLANEJAMENTO.md`.
+- **Amends**: `AD-006` (module name) and `AD-010` (categories with a kind); updates decision 1.3 in `docs/PLANNING.md`.
 
 ### AD-012
-- **Decision**: O orçamento é do mês, com um valor total (limite), uma meta de gastos opcional (alvo, nunca maior que o total) e divisão opcional entre categorias de gasto. Tabelas `monthly_budgets` (usuário, mês, total, meta, repetir) e `budget_allocations` (parte de cada categoria). A soma das partes não passa do total, e a sobra aparece como "não distribuído". Vale o orçamento cadastrado para o mês; sem ele, o mais recente anterior marcado como "repetir"; sem nenhum, o usuário cadastra um novo ou copia o do mês anterior. Ao alterar um orçamento que se repete, o usuário escolhe entre "só este mês" (o padrão volta a valer no mês seguinte) e "este mês e os próximos" (passa a ser o novo padrão); nos dois casos os meses passados não mudam.
-- **Reason**: É o fluxo pedido pelo dono do produto: quem quer simplicidade informa só o total. A regra de vigência preserva o histórico, dispensa tarefa agendada e permite um mês diferente sem afetar o que se repete.
-- **Trade-off**: Descartados um valor fixo por categoria (alterar reescreve o passado), uma linha por categoria e mês (exige cópia mensal), valor por categoria com mês de início (não tem total do mês) e tratar o orçamento como dinheiro disponível (repetiria as receitas). Custo aceito: duas tabelas, a regra de vigência no domínio e escopo um pouco maior na v1.
-- **Scope**: Módulo `budgeting`, schema, API, ferramentas da IA e tela de orçamento (etapa 8).
+- **Decision**: The budget belongs to a month, with a total amount (limit), an optional spending goal (target, never greater than the total) and an optional split across expense categories. Tables `monthly_budgets` (user, month, total, goal, repeat) and `budget_allocations` (each category's share). The sum of the shares does not exceed the total, and the remainder shows as "unallocated". The budget registered for the month applies; without one, the most recent earlier one marked as "repeat"; with none, the user registers a new one or copies the previous month's. When changing a repeating budget, the user chooses between "this month only" (the default applies again the following month) and "this month and the next ones" (becomes the new default); in both cases past months do not change.
+- **Reason**: It is the flow the product owner asked for: whoever wants simplicity enters only the total. The validity rule preserves history, needs no scheduled task and allows a different month without affecting what repeats.
+- **Trade-off**: Discarded a fixed amount per category (changing it rewrites the past), one row per category and month (requires a monthly copy), amount per category with a starting month (has no monthly total) and treating the budget as available money (would duplicate income). Accepted cost: two tables, the validity rule in the domain and a slightly larger v1 scope.
+- **Scope**: `budgeting` module, schema, API, AI tools and budget screen (stage 8).
 - **Date**: 2026-12-24
 - **Status**: active
-- **Amends**: `AD-011` (orçamento só por categoria) e a decisão 1.3 de `docs/PLANEJAMENTO.md`.
+- **Amends**: `AD-011` (budget only by category) and decision 1.3 in `docs/PLANNING.md`.
 
 ### AD-013
-- **Decision**: Autenticação por sessão guardada no PostgreSQL (Spring Session JDBC), com cookie `HttpOnly`, `Secure` e `SameSite` que leva só um código aleatório. Nenhum JWT na v1. Com proteção CSRF, troca do código no login e encerramento de uma ou de todas as sessões do usuário. Qualquer forma de entrar termina na mesma sessão e no mesmo `UserId` interno, que nunca é o e-mail nem o id de um provedor externo.
-- **Reason**: O dono do produto não quer token de acesso visível nas requisições do navegador e quer a autenticação bem estruturada já na v1. Com um só backend (`AD-004`), a sessão dá ao navegador a mesma proteção de um BFF, com revogação imediata e menos código próprio. Deixa aberta a entrada futura de um provedor de identidade ao lado do login direto.
-- **Trade-off**: Descartados JWT curto com refresh token, com o access token em memória ou em cookie (o JWT aparece no inspecionar, e emissão, rotação e revogação seriam código próprio), BFF separado com JWT (mais um componente, contra a `AD-004`) e provedor de identidade já na v1 (mais um serviço para operar). Custo aceito: proteção CSRF, uma consulta ao banco por pedido, e front-end e API no mesmo domínio principal ou atrás de um proxy. JWT pode entrar depois só para app móvel ou servidor MCP.
-- **Scope**: Módulo `identity`, schema, API (etapa 6), front-end (etapa 8) e deploy (etapa 9).
+- **Decision**: Authentication by a session stored in PostgreSQL (Spring Session JDBC), with an `HttpOnly`, `Secure` and `SameSite` cookie that carries only a random code. No JWT in v1. With CSRF protection, code rotation at login and ending of one or all of the user's sessions. Any way of signing in ends in the same session and the same internal `UserId`, which is never the email nor an external provider's id.
+- **Reason**: The product owner does not want an access token visible in the browser's requests and wants well-structured authentication already in v1. With a single back-end (`AD-004`), the session gives the browser the same protection as a BFF, with immediate revocation and less home-grown code. Leaves the door open for an identity provider next to direct login.
+- **Trade-off**: Discarded short-lived JWT with refresh token, with the access token in memory or in a cookie (the JWT shows up in the inspector, and issuance, rotation and revocation would be home-grown code), a separate BFF with JWT (one more component, against `AD-004`) and an identity provider already in v1 (one more service to operate). Accepted cost: CSRF protection, one database query per request, and front-end and API on the same main domain or behind a proxy. JWT may come in later only for a mobile app or MCP server.
+- **Scope**: `identity` module, schema, API (stage 6), front-end (stage 8) and deployment (stage 9).
 - **Date**: 2026-12-24
 - **Status**: active
 
 ### AD-014
-- **Decision**: Isolamento em duas barreiras. No código, todo acesso a dados financeiros exige `UserId`, que vem sempre da sessão (`AD-013`), nunca da URL, do corpo do pedido ou do LLM. No banco, Row Level Security nas tabelas dos módulos `transactions` e `budgeting`, com o usuário informado por configuração local da transação; sem usuário informado, nenhuma linha aparece. As tabelas de `identity` ficam fora do RLS. Dois usuários de banco: um só para migrations e outro, sem privilégios especiais, para a aplicação. Item de outro usuário responde 404. A v1 tem um só papel, sem administrador.
-- **Reason**: São dados financeiros de vários usuários (`AD-002`), e um `where` esquecido vazaria dados. As chaves compostas (4.10) impedem gravar dados misturados, mas não ler dados alheios. Ativar o RLS com o banco vazio custa menos do que depois.
-- **Trade-off**: Descartados isolamento só no código (um esquecimento vira vazamento) e filtro automático do Hibernate com `@TenantId` (pouco visível; cobertura de SQL nativo não confirmada na documentação). Custo aceito: dois usuários de banco, configuração a cada transação e risco de dados "sumirem" por erro de configuração. Superusuário e, por padrão, o dono da tabela ignoram o RLS, por isso a aplicação não pode usar nenhum dos dois.
-- **Scope**: Schema e migrations, repositórios, API, ferramentas da IA, `compose.yml`, deploy e testes (dois usuários tentando ler, alterar e excluir dados um do outro, e um teste que prova o RLS sem `where`).
+- **Decision**: Isolation with two barriers. In the code, every access to financial data requires a `UserId`, which always comes from the session (`AD-013`), never from the URL, the request body or the LLM. In the database, Row Level Security on the tables of the `transactions` and `budgeting` modules, with the user given by a transaction-local setting; with no user set, no row shows up. The `identity` tables are outside RLS. Two database users: one only for migrations and another, without special privileges, for the application. Another user's item answers 404. v1 has a single role, with no administrator.
+- **Reason**: This is financial data of several users (`AD-002`), and a forgotten `where` would leak it. The composite keys (4.10) stop mixed data from being written, but not other people's data from being read. Enabling RLS with an empty database costs less than later.
+- **Trade-off**: Discarded isolation in the code only (one slip becomes a leak) and Hibernate's automatic filter with `@TenantId` (not very visible; coverage of native SQL not confirmed in the documentation). Accepted cost: two database users, configuration on every transaction and risk of data "disappearing" through misconfiguration. A superuser and, by default, the table owner bypass RLS, so the application cannot use either.
+- **Scope**: Schema and migrations, repositories, API, AI tools, `compose.yml`, deployment and tests (two users trying to read, change and delete each other's data, and a test that proves RLS without a `where`).
+- **Date**: 2026-12-24
+- **Status**: active
+
+### AD-015
+- **Decision**: English for everything on the development side: identifiers (code, database, API), comments, commit messages and documentation. What the product's user sees and the AI prompts (system and transcription) stay in Brazilian Portuguese (decision 1.5, `AD-003`).
+- **Reason**: The project is also a portfolio, and in English it can be read for international job openings. Before the skeleton is the cheapest moment to adopt it.
+- **Trade-off**: Discarded English identifiers with Portuguese commits and docs (two languages mixed in the repository) and everything in Portuguese (hybrid names, and contradicts the names already decided). Accepted cost: more effort to write, and translating the existing documents.
+- **Scope**: The whole repository. Brings forward the language part of stage 9.
+- **Date**: 2026-12-24
+- **Status**: active
+
+### AD-016
+- **Decision**: JSON conventions: money as a decimal number with its currency (`{"amount": 12.50, "currency": "BRL"}`), in requests and responses. The back-end reads it straight into `BigDecimal`, never `double`; more decimal places than the currency allows is an error, with no silent rounding; the front-end only displays and sends amounts, and every total comes from the API. Fields in `camelCase`, plural resources, ISO 8601 dates (`2026-12-24`, `2026-12-24T15:30:00Z`), `UUID` as text and enums in upper case.
+- **Reason**: The product owner prefers the most natural and, for an application of this size, usual format. Totals are computed by the back-end, so JavaScript floating point is not used in calculations.
+- **Trade-off**: Discarded integer in minor units (same as the database, but the front-end converts both ways) and decimal string (no floating point, but parsing on both ends). Accepted cost: conversion in the mappers to the minor units of the database (4.3) and discipline in the front-end. Changing the format later breaks the contract and calls for a new API version.
+- **Scope**: API, front-end and the data exported or exchanged as JSON.
+- **Date**: 2026-12-24
+- **Status**: active
+
+### AD-017
+- **Decision**: API errors use `ProblemDetail` (RFC 9457) with a stable `code` field and, for validation, an `errors` list of `{field, code}`. `title` and `detail` are in English, for developers; the front-end picks the user's text by `code`. Unexpected errors answer 500 without exposing internal details.
+- **Reason**: It is the market standard, Spring produces it natively and it accepts extra fields. Stable codes without translated text follow `AD-003`.
+- **Trade-off**: Discarded using only `type` as the code (the front-end would compare URLs) and a custom envelope (Spring's own errors would have to be converted, and nobody outside knows the format). Accepted cost: fields the front-end barely uses (`type`, `title`). Changing the envelope later breaks the contract.
+- **Scope**: All API endpoints and the front-end.
+- **Date**: 2026-12-24
+- **Status**: active
+
+### AD-018
+- **Decision**: Page-number pagination on the transaction list (`?page=0&size=20`), default size 20, maximum 100, fixed order from newest to oldest with `id` as tiebreaker. Response in the Spring Data `PagedModel` shape (`content` plus `page` with `size`, `number`, `totalElements`, `totalPages`). Categories and budgets are not paginated.
+- **Reason**: Personal finance volume with date and category filters; simple, shows the total, allows jumping between pages and Spring Data supports it out of the box.
+- **Trade-off**: Discarded cursor pagination (no total or page jump, and more code) and no pagination with a mandatory period filter (a large period could return too much). Accepted cost: an item may repeat if a transaction is created while browsing, and distant pages get slower. Changing the style later breaks the contract.
+- **Scope**: API list endpoints and the front-end.
 - **Date**: 2026-12-24
 - **Status**: active
 
 ## Handoff
 
-- **Feature**: nenhuma (etapas 0 a 11 de decisões do projeto)
-- **Phase / Slice**: Etapa 6 - API, a iniciar (etapas 0 a 5 concluídas)
-- **Completed**: skill tlc-spec-driven instalada, `docs/PLANEJAMENTO.md`, `.specs/STATE.md`, `/continuar`, decisões até a 5.8 registradas em `docs/PLANEJAMENTO.md`
+- **Feature**: none (stages 0 to 11 are project decisions)
+- **Phase / Slice**: Stage 7 - AI, in progress (stages 0 to 6 done)
+- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 6.8 recorded in `docs/PLANNING.md`
 - **In-progress** (file:line): none
-- **Next step**: etapa 6 (API), decisão 6.1: convenções e versionamento; depois formato de erro, paginação, documentação (OpenAPI) e endpoints
+- **Next step**: stage 7 (AI), decision 7.1: what uses AI in v1 and whether answers are spoken; then models and providers, confirmation flow, cost, failures and quality
 - **Blockers**: none
-- **Uncommitted files**: `.agents/`, `.claude/` e `Claude outputs/` não versionados. Etapas 0 a 5 commitadas, sem push
+- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 6 committed, not pushed
 - **Branch**: main
