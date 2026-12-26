@@ -156,13 +156,45 @@
 - **Date**: 2026-12-26
 - **Status**: active
 
+### AD-020
+- **Decision**: The front-end is built with React and TypeScript. How the project is created and which libraries it uses are separate stage 8 decisions.
+- **Reason**: The product owner wants one of the most used and most requested technologies in current hiring processes, which matters for a portfolio project.
+- **Trade-off**: Discarded Angular (recommended: router, forms and HTTP client built in, and a structure familiar to a Spring developer) and Vue (easier to learn in the assistant's judgment). Accepted cost: the owner knows little React and has to learn it, and routing, data fetching and forms are libraries chosen one by one. Changing later means rewriting the front-end.
+- **Scope**: The whole front-end.
+- **Date**: 2026-12-26
+- **Status**: active
+
+### AD-021
+- **Decision**: The front-end is a single-page application created with Vite (React and TypeScript), with React Router used as a library, not as a framework. The build output is static files.
+- **Reason**: The owner is new to React, and few, visible pieces help to learn it before any framework conventions. The app sits behind login, so server rendering brings no gain.
+- **Trade-off**: Discarded React Router framework mode in SPA mode (closer to the official recommendation of using a framework, but more conventions to learn at once) and Next.js (its main features revolve around its own server, a role Spring already has here). Accepted cost: more pieces chosen and assembled by hand.
+- **Scope**: The whole front-end and its build and deployment.
+- **Date**: 2026-12-26
+- **Status**: active
+
+### AD-022
+- **Decision**: The front-end reads and writes API data with TanStack Query (cache, loading and error states, invalidation after a write). React Router handles navigation only, without loaders or actions for data.
+- **Reason**: A write in one place changes several screens (list, monthly summary, budget), and invalidating cached queries covers that.
+- **Trade-off**: Discarded React Router loaders and actions (ties data to routes and fits "confirm all" poorly) and plain `fetch` in `useEffect` (cache, errors and repetition written by hand). Accepted cost: one more library to learn and deciding what to invalidate. Changing later means reviewing every screen that reads data.
+- **Scope**: All front-end screens that talk to the API.
+- **Date**: 2026-12-26
+- **Status**: active
+
+### AD-023
+- **Decision**: Front-end components from shadcn/ui, styled with Tailwind CSS. The component code is copied into the project.
+- **Reason**: The app gets its own look, which counts for a portfolio, and the owner can read and change the component code while learning.
+- **Trade-off**: Discarded Material UI (ready components, but a Material Design look that is hard to leave) and CSS Modules with own components (accessible dialogs and pickers by hand, much slower v1). Accepted cost: maintaining the copied code and learning Tailwind classes. Changing later means redoing the look of every screen.
+- **Scope**: All front-end screens. The visual direction is a separate decision.
+- **Date**: 2026-12-26
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: none (stages 0 to 11 are project decisions)
-- **Phase / Slice**: Stage 8 - Front-end, in progress (stages 0 to 7 done)
-- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 7.11 and AD-019 recorded
+- **Phase / Slice**: Stage 9 - Quality, delivery and way of working, not started (stages 0 to 8 done)
+- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 8.10 and AD-023 recorded
 - **In-progress** (file:line): none
-- **Next step**: stage 8 (front-end), first decision: framework (the owner's learning curve matters)
+- **Next step**: stage 9, first decision (testing, CI, environments, observability, deploy, branches, one or two repositories)
 - **Blockers**: none
-- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 7 committed, not pushed
+- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 8 committed, not pushed. `skills-lock.json` also not versioned (stage 11)
 - **Branch**: main

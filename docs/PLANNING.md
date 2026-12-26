@@ -12,7 +12,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - [x] Stage 5. Security — done
 - [x] Stage 6. API — done
 - [x] Stage 7. Artificial intelligence — done
-- [ ] Stage 8. Front-end — in progress
+- [x] Stage 8. Front-end — done
 - [ ] Stage 9. Quality, delivery and way of working — pending
 - [ ] Stage 10. Roadmap — pending
 - [ ] Stage 11. Claude Code setup — pending
@@ -74,10 +74,24 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 7.9 (2026-12-26): one request may produce up to 5 transaction proposals. The screen shows all of them together in one list, each with its own confirm (plus edit and cancel), and a "confirm all" button at the end. "Confirm all" calls `POST /transactions` item by item (AD-019): what was saved stays saved and failed items remain on screen with their error. One transaction per request and an atomic batch endpoint discarded.
 - 7.10 (2026-12-26): two assistant endpoints with the same response shape (`transcription`, `answer`, `proposals`): `POST /api/v1/assistant/text-requests` (JSON) and `POST /api/v1/assistant/voice-requests` (audio file). A single endpoint for both and transcribing in a separate call discarded. Adds to 6.8.
 - 7.11 (2026-12-26): no RAG in the application: the data is structured and totals come from queries computed by the code.
+- 8.1 (2026-12-26): front-end in React with TypeScript. See AD-020. The owner is new to React: each stage 8 decision comes with a short explanation first.
+- 8.2 (2026-12-26): Vite with React Router as a library, static single-page application. See AD-021.
+- 8.3 (2026-12-26): API data with TanStack Query. See AD-022.
+- 8.4 (2026-12-26): API types generated from the OpenAPI document with `openapi-typescript`, using the `openapi-fetch` client, TypeScript in `strict` mode and the generated file versioned in Git. Handwritten types and a fully generated client with hooks discarded. How CI detects an outdated file: stage 9.
+- 8.5 (2026-12-26): shadcn/ui with Tailwind CSS. See AD-023.
+- 8.6 (2026-12-26): forms with React Hook Form and Zod. The back-end stays the authority on validation. Handwritten `useState` validation and TanStack Form discarded.
+- 8.7 (2026-12-26): texts with react-i18next (required by AD-003); money and dates formatted with the browser `Intl`. react-intl and Lingui discarded.
+- 8.8 (2026-12-26): layout C (rounded shapes, each item in a card, month summary on top), chosen "for now". Colors not decided: shortlist 2 (indigo), 4 (graphite and lime), 7 (market), 8 (dark market) and 9 (light notebook). Mockups in `docs/design/`.
+- 8.9 (2026-12-26): the home screen is where expenses are recorded (month summary, text and voice input, items to confirm, latest transactions). Menu: Home, Transactions, Budget, Account (bottom bar on phones, side on desktop). Inside Account: categories, profile, password, privacy, export. Before login: sign in, create account, confirm email, recover password. Dashboard-first and chat-first discarded.
+- 8.10 (2026-12-26): front-end folders by feature (`src/features/<feature>/`), with `components/ui` (shadcn) and `api` (generated types) shared. Folders by file type and Feature-Sliced Design discarded.
+- 11.1 (2026-12-26, brought forward from stage 11): `frontend-design` skill installed in the project (`.claude/skills/`, from anthropics/skills) and Playwright MCP added in local scope (this machine only), to help with front-end design and testing.
+- 11.2 (2026-12-26): the `brainstorming` skill (obra/superpowers) was not installed: it conflicts with `tlc-spec-driven` (claims every creative task, writes specs elsewhere, chains to another planning skill and commits on its own).
 
 ## Deferred
 
+- Color palette (8.8): choose among 2, 4, 7, 8 and 9 in `docs/design/` before the first front-end screen slice. Also open: dashed border on items waiting for confirmation.
 - Short conversation memory in the assistant (7.4): revisit if real use shows the need; it only adds an optional field to the request.
+- Versioning `.claude/` and `.agents/` (without local files such as `settings.local.json`; check the contents first): stage 11. `Claude outputs/` is not part of the source.
 - RAG to help the development agents work on the project (not an application feature): evaluate in stage 11, comparing with plain code search, short docs and Context7.
 - Reading answers aloud with the browser's speech synthesis (7.1): out of v1, revisit in the roadmap (stage 10).
 - Single or separate repositories for back-end and front-end, and branching flow: stage 9. The direction of a separate front-end has already been stated and is addressed in stage 8.
@@ -93,7 +107,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 ## Stated directions, not yet decided
 
 - Back-end as a microservice with a well-defined architecture (stage 2).
-- Front-end separate from the back-end (stage 8).
+- Front-end separate from the back-end: confirmed by the owner on 2026-12-26. It talks to the back-end only through the REST API (see AD-021). Whether it lives in this repository or in another one is decided in stage 9.
 - AI proposals shown together in one list, not one card at a time, with a confirm button beside each and "confirm all" at the end (7.9; layout in stage 8).
 - A dedicated budget screen, with the current budget and the list of expenses; in a month without a budget, buttons to create a new one or use the previous month's (stage 8).
 - Preference for `UUID` as the identifier (stage 4).
