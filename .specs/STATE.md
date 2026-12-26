@@ -207,10 +207,10 @@
 ## Handoff
 
 - **Feature**: none (stages 0 to 11 are project decisions)
-- **Phase / Slice**: Stage 9 - Quality, delivery and way of working, done; next is Stage 10 - Roadmap (stages 0 to 9 done)
+- **Phase / Slice**: Stage 9 - Quality, delivery and way of working, done; next is Stage 11 - Claude Code setup (stages 0 to 10 done)
 - **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 9.14 and AD-025 recorded
 - **In-progress** (file:line): none
-- **Next step**: stage 10, first decision (how to order the roadmap), then write `docs/ROADMAP.md`
+- **Next step**: stage 11, first decision (content of `CLAUDE.md`); the secrets hook is required (9.6)
 - **Blockers**: none
-- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 9 committed, not pushed. `skills-lock.json` also not versioned (stage 11)
+- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 10 committed, not pushed. `skills-lock.json` also not versioned (stage 11)
 - **Branch**: main

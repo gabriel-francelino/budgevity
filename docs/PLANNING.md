@@ -14,7 +14,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - [x] Stage 7. Artificial intelligence — done
 - [x] Stage 8. Front-end — done
 - [x] Stage 9. Quality, delivery and way of working — done
-- [ ] Stage 10. Roadmap — pending
+- [x] Stage 10. Roadmap — done
 - [ ] Stage 11. Claude Code setup — pending
 - [ ] Stage 12. Development (tlc-spec-driven) — pending
 
@@ -98,6 +98,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 9.12 (2026-12-26): automatic formatting and lint, checked in CI: Spotless with `palantir-java-format` (confirm Java 25 support when creating the skeleton); Prettier and Oxlint on the front-end. IDE-only formatting and adding SonarCloud or SpotBugs discarded.
 - 9.13 (2026-12-26): Dependabot with security alerts and grouped monthly pull requests (Gradle, npm and GitHub Actions); configured with the CI. Security alerts only and manual updates discarded.
 - 9.14 (2026-12-26): definition of done: every requirement has a test that proves it; CI green (tests, architecture, formatting, lint, generated types); the `tlc-spec-driven` verifier reports no Major problem; the owner used the feature and approved it (screens checked on phone and computer); documentation updated (roadmap marked, README if needed); merged into `main` through a pull request with a merge commit. `/security-review` when the change touches authentication, data isolation or AI. CI green only and exploratory testing plus security review on every feature discarded.
+- 10.1 (2026-12-26): roadmap in complete vertical slices (database, API and screen), phases: foundation, account, transactions, AI, budget, close v1, after v1. See `docs/ROADMAP.md`. Whole back-end first and AI first discarded.
 - 11.1 (2026-12-26, brought forward from stage 11): `frontend-design` skill installed in the project (`.claude/skills/`, from anthropics/skills) and Playwright MCP added in local scope (this machine only), to help with front-end design and testing.
 - 11.2 (2026-12-26): the `brainstorming` skill (obra/superpowers) was not installed: it conflicts with `tlc-spec-driven` (claims every creative task, writes specs elsewhere, chains to another planning skill and commits on its own).
 
