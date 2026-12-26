@@ -15,7 +15,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - [x] Stage 8. Front-end — done
 - [x] Stage 9. Quality, delivery and way of working — done
 - [x] Stage 10. Roadmap — done
-- [ ] Stage 11. Claude Code setup — pending
+- [x] Stage 11. Claude Code setup — done
 - [ ] Stage 12. Development (tlc-spec-driven) — pending
 
 ## Minor decisions
@@ -102,17 +102,27 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 11.1 (2026-12-26, brought forward from stage 11): `frontend-design` skill installed in the project (`.claude/skills/`, from anthropics/skills) and Playwright MCP added in local scope (this machine only), to help with front-end design and testing.
 - 11.2 (2026-12-26): the `brainstorming` skill (obra/superpowers) was not installed: it conflicts with `tlc-spec-driven` (claims every creative task, writes specs elsewhere, chains to another planning skill and commits on its own).
 
+- 11.3 (2026-12-26): short `CLAUDE.md` in English that points to the documents instead of repeating them; build and test commands come in with feature 1.1. Keeping the bootcamp text until the skeleton and a detailed file discarded.
+
+- 11.4 (2026-12-26): two hooks against secrets, done and tested. `.githooks/pre-commit` (Node) refuses `.env` files, keys, certificates and known key formats, for the owner and the agent; `.claude/settings.json` stops the agent from using `--no-verify` or changing `core.hooksPath`. Each clone runs `git config core.hooksPath .githooks` (document in the README, 6.3). Tests: `node --test .githooks/hooks.test.cjs`. Detection is by pattern, so GitHub push protection stays as the second barrier. Claude Code hook only and Git hook only discarded.
+
+- 11.5 (2026-12-26): the shared setup is versioned (`.claude/`, `.githooks/`, `.agents/`, `skills-lock.json`); `.claude/settings.local.json` and `Claude outputs/` are ignored. The `continuar` skill was translated to English (AD-015) and still answers in Portuguese. Versioning only the owner's files and nothing discarded.
+
+- 11.6 (2026-12-26): path-scoped rules and the Gradle test-name setting are created with the skeletons (roadmap 1.1 and 1.5). Writing rules now and having none discarded.
+
+- 11.7 (2026-12-26): agent team (Claude Code experimental feature), by the owner's choice: main session as lead (Opus), `backend-dev`, `frontend-dev` and `ai-dev` (Sonnet), `security-reviewer` and `code-reviewer` (Opus, read-only). Only the needed members are spawned; this overrides the `tlc-spec-driven` rule of building in the main window, and its verifier stays outside the team. `code-reviewer` uses Clean Code and the GoF book as a base, after analyzing what is really needed, and runs once per feature before the pull request (adds to 9.14). Accepted cost: much higher token use. No custom agents and a single model discarded.
+
+- 11.8 (2026-12-26): `java-springboot` skill (github/awesome-copilot, MIT) installed in the project, read before installing; project decisions override it (its examples use header versioning and a custom page record). Context7, Playwright and `frontend-design` stay; `spring-boot-skills` and Chrome DevTools MCP not added.
+
 ## Deferred
 
 - Color palette (8.8): choose among 2, 4, 7, 8 and 9 in `docs/design/` before the first front-end screen slice. Also open: dashed border on items waiting for confirmation.
 - Short conversation memory in the assistant (7.4): revisit if real use shows the need; it only adds an optional field to the request.
-- Versioning `.claude/` and `.agents/` (without local files such as `settings.local.json`; check the contents first): stage 11. `Claude outputs/` is not part of the source.
-- RAG to help the development agents work on the project (not an application feature): evaluate in stage 11, comparing with plain code search, short docs and Context7.
+- RAG to help the development agents (11.9, 2026-12-26): not used now; code search, short docs and Context7 are enough for a small repository. Implement later if needed, for instance if agents spend a lot just locating code.
 - Reading answers aloud with the browser's speech synthesis (7.1): out of v1, revisit in the roadmap (stage 10).
 - Savings goals (the monthly spending goal came in with 4.8), recurring expenses and income, statement import, alerts and families or groups: out of v1 (income came in with 4.7), but part of the final vision. Revisit when building the later phases of the roadmap (stage 10). In stage 4, model the database to receive them without rework.
 - Google login (first candidate after v1): revisit in the roadmap (stage 10).
 - Email delivery service in production: chosen when publishing (9.9).
-- **Required in stage 11** (owner's request, 9.6): a Claude Code hook that stops the agent from committing `.env` or sensitive information, tested with one blocked case and one allowed case.
 - Redis for the limit counters (and, if it makes sense, sessions and cache): revisit when there is more than one instance or PostgreSQL gets heavy; comes in as a later phase of the roadmap (stage 10).
 - AI quota and daily cap value: reviewed in 7.5 with list prices; compare with the measured cost after the first AI slice.
 - Legal review of the privacy notice and of the international data transfer (LGPD, Brazilian data protection law): before opening to the public.

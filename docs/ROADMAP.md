@@ -6,6 +6,7 @@ Vertical slices: each feature delivers database, API and screen together, in dep
 
 - [ ] **1.1 Back-end skeleton**
   - Goal: replace the bootcamp code with `backend/`, the four modules and the boundary tests (AD-001, AD-024, decisions 3.x).
+  - Also: build and test commands in `CLAUDE.md`, Gradle showing each test name and back-end rules in `.claude/rules/` with `paths:` (decision 11.6).
   - Done when: the application starts, Modulith and ArchUnit tests pass, formatting is checked and `.env.example` exists.
 - [ ] **1.2 Database**
   - Goal: PostgreSQL in `compose.yml`, Flyway, a migration user and an application user without special privileges (AD-008, AD-014).
@@ -19,6 +20,7 @@ Vertical slices: each feature delivers database, API and screen together, in dep
 - [ ] **1.5 Front-end skeleton**
   - Goal: `frontend/` with Vite, React Router, TanStack Query, shadcn/ui, i18n, generated API types and the base layout with the menu (AD-020 to AD-023, decisions 8.x).
   - Before starting: choose the color palette (8.8).
+  - Also: front-end commands in `CLAUDE.md` and front-end rules in `.claude/rules/` (decision 11.6).
   - Done when: the empty app opens on phone and computer, CI checks it and outdated API types fail the build.
 
 ## Phase 2. Account

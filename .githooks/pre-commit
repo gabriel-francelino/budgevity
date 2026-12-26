@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// Refuses to commit secrets. Enable once per clone: git config core.hooksPath .githooks
+const { execFileSync } = require('node:child_process');
+
+const git = (...args) =>
+  execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+
+const FORBIDDEN_FILES = [
+  /(^|\/)\.env(\.(?!example$)[^/]*)?$/i,
+  /[^/]\.env$/i,
+  /\.(pem|key|p12|pfx|jks|keystore)$/i,
+  /(^|\/)id_(rsa|ed25519|ecdsa)$/i,
+];
+
+const SECRETS = [
+  // Requires a digit, so placeholders such as "sk-replace-with-your-key" pass.
+  ['OpenAI-style API key', /(?<![A-Za-z0-9])sk-(?=[A-Za-z_-]*\d)[A-Za-z0-9_-]{20,}/],
+  ['GitHub token', /gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}/],
+  ['AWS access key', /AKIA[0-9A-Z]{16}/],
+  ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+];
+
+const staged = git('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z')
+  .split('\0')
+  .filter(Boolean);
+
+const problems = [];
+for (const file of staged) {
+  if (FORBIDDEN_FILES.some((pattern) => pattern.test(file))) {
+    problems.push(`${file}: this kind of file must not be committed`);
+    continue;
+  }
+  const content = git('show', `:${file}`);
+  if (content.includes('\0')) continue; // binary
+  content.split('\n').forEach((line, index) => {
+    for (const [name, pattern] of SECRETS) {
+      // The value is never printed.
+      if (pattern.test(line)) problems.push(`${file}:${index + 1}: looks like a ${name}`);
+    }
+  });
+}
+
+if (problems.length > 0) {
+  console.error(`Commit blocked, possible secrets:\n  ${problems.join('\n  ')}`);
+  process.exit(1);
+}

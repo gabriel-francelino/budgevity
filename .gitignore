@@ -40,3 +40,8 @@ out/
 .env
 .env.*
 !.env.example
+
+### Claude Code ###
+.claude/settings.local.json
+Claude outputs/
+__pycache__/
