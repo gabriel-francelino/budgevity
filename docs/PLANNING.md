@@ -13,7 +13,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - [x] Stage 6. API — done
 - [x] Stage 7. Artificial intelligence — done
 - [x] Stage 8. Front-end — done
-- [ ] Stage 9. Quality, delivery and way of working — pending
+- [x] Stage 9. Quality, delivery and way of working — done
 - [ ] Stage 10. Roadmap — pending
 - [ ] Stage 11. Claude Code setup — pending
 - [ ] Stage 12. Development (tlc-spec-driven) — pending
@@ -84,6 +84,20 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 8.8 (2026-12-26): layout C (rounded shapes, each item in a card, month summary on top), chosen "for now". Colors not decided: shortlist 2 (indigo), 4 (graphite and lime), 7 (market), 8 (dark market) and 9 (light notebook). Mockups in `docs/design/`.
 - 8.9 (2026-12-26): the home screen is where expenses are recorded (month summary, text and voice input, items to confirm, latest transactions). Menu: Home, Transactions, Budget, Account (bottom bar on phones, side on desktop). Inside Account: categories, profile, password, privacy, export. Before login: sign in, create account, confirm email, recover password. Dashboard-first and chat-first discarded.
 - 8.10 (2026-12-26): front-end folders by feature (`src/features/<feature>/`), with `components/ui` (shadcn) and `api` (generated types) shared. Folders by file type and Feature-Sliced Design discarded.
+- 9.1 (2026-12-26): monorepo with `backend/` and `frontend/`. See AD-024.
+- 9.2 (2026-12-26): GitHub Flow: one branch per feature, a pull request, and a merge commit (no squash, so the per-slice commits stay visible) only with CI green. The owner merges; the repository is public, so enforce this with branch protection once the CI checks exist. Committing straight to `main` and GitFlow discarded.
+- 9.3 (2026-12-26): back-end tests with unit tests and Testcontainers, no coverage target. See AD-025.
+- 9.4 (2026-12-26): front-end tests with component tests (Vitest, Testing Library, MSW) and a few end-to-end tests (Playwright) for three or four essential flows: sign-up and sign-in, manual expense, expense by text with confirmation (fake AI) and setting the month's budget. Component tools come in with the first screen, Playwright with the first complete flow. Component tests only and end-to-end only discarded.
+- 9.5 (2026-12-26): CI in GitHub Actions, one workflow that runs only the side that changed, filtering at job level (a workflow skipped by path filter would stay pending); generated API types and end-to-end tests run when either side changes; documentation-only changes run no tests. The AI evaluation (7.8) stays manual, outside CI. Running everything always and one workflow per side discarded. GitHub repository renamed from `budgeting-ai` to `budgevity` (done on 2026-12-26).
+- 9.6 (2026-12-26): against leaked secrets, rely on GitHub secret scanning and push protection (both checked as enabled on the public repository), with `.env` outside Git (5.5). Gitleaks before commit and in CI discarded. A Claude Code hook covers the agent's commits: see Deferred.
+- 9.7 (2026-12-26): two environments, local and production. A staging environment (can be added later) and local only discarded.
+- 9.8 (2026-12-26): the app is not published for now (portfolio project, avoiding AI costs from other users). The production environment (9.7) is not provisioned; publishing decisions are predefined for later.
+- 9.9 (2026-12-26): predefined for publishing, **not built now**: VPS with Docker Compose and Caddy (provider and price chosen then; PaaS and Oracle free tier discarded); GitHub Actions builds the Docker image and pushes it to GHCR, with manual publishing; production secrets in a restricted `.env` on the server; daily `pg_dump` copied off the server and kept 14 days (after that, a deleted account's data is gone); e-mail over standard SMTP, service chosen then. Before publishing: check the name at INPI (1.4), legal review of the privacy notice, register the domain and confirm prices.
+- 9.10 (2026-12-26): as nobody else uses the app, the README shows a short video, screenshots and how to run it locally. Goes into the roadmap (stage 10).
+- 9.11 (2026-12-26): essential observability: logs with a per-request identifier (plain text locally, JSON when published), the Actuator health endpoint, and time, tokens and cost recorded for each AI call, never secrets, audio or spoken text (5.5). Default logs only discarded; Prometheus and Grafana are deferred.
+- 9.12 (2026-12-26): automatic formatting and lint, checked in CI: Spotless with `palantir-java-format` (confirm Java 25 support when creating the skeleton); Prettier and Oxlint on the front-end. IDE-only formatting and adding SonarCloud or SpotBugs discarded.
+- 9.13 (2026-12-26): Dependabot with security alerts and grouped monthly pull requests (Gradle, npm and GitHub Actions); configured with the CI. Security alerts only and manual updates discarded.
+- 9.14 (2026-12-26): definition of done: every requirement has a test that proves it; CI green (tests, architecture, formatting, lint, generated types); the `tlc-spec-driven` verifier reports no Major problem; the owner used the feature and approved it (screens checked on phone and computer); documentation updated (roadmap marked, README if needed); merged into `main` through a pull request with a merge commit. `/security-review` when the change touches authentication, data isolation or AI. CI green only and exploratory testing plus security review on every feature discarded.
 - 11.1 (2026-12-26, brought forward from stage 11): `frontend-design` skill installed in the project (`.claude/skills/`, from anthropics/skills) and Playwright MCP added in local scope (this machine only), to help with front-end design and testing.
 - 11.2 (2026-12-26): the `brainstorming` skill (obra/superpowers) was not installed: it conflicts with `tlc-spec-driven` (claims every creative task, writes specs elsewhere, chains to another planning skill and commits on its own).
 
@@ -94,20 +108,20 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - Versioning `.claude/` and `.agents/` (without local files such as `settings.local.json`; check the contents first): stage 11. `Claude outputs/` is not part of the source.
 - RAG to help the development agents work on the project (not an application feature): evaluate in stage 11, comparing with plain code search, short docs and Context7.
 - Reading answers aloud with the browser's speech synthesis (7.1): out of v1, revisit in the roadmap (stage 10).
-- Single or separate repositories for back-end and front-end, and branching flow: stage 9. The direction of a separate front-end has already been stated and is addressed in stage 8.
 - Savings goals (the monthly spending goal came in with 4.8), recurring expenses and income, statement import, alerts and families or groups: out of v1 (income came in with 4.7), but part of the final vision. Revisit when building the later phases of the roadmap (stage 10). In stage 4, model the database to receive them without rework.
 - Google login (first candidate after v1): revisit in the roadmap (stage 10).
-- Email delivery service in production: stage 9.
-- A tool that looks for secrets before commit and in CI: stages 9 and 11. Where production secrets live (hosting panel): stage 9.
+- Email delivery service in production: chosen when publishing (9.9).
+- **Required in stage 11** (owner's request, 9.6): a Claude Code hook that stops the agent from committing `.env` or sensitive information, tested with one blocked case and one allowed case.
 - Redis for the limit counters (and, if it makes sense, sessions and cache): revisit when there is more than one instance or PostgreSQL gets heavy; comes in as a later phase of the roadmap (stage 10).
 - AI quota and daily cap value: reviewed in 7.5 with list prices; compare with the measured cost after the first AI slice.
 - Legal review of the privacy notice and of the international data transfer (LGPD, Brazilian data protection law): before opening to the public.
-- Backup retention period, which defines when the data of a deleted account is gone for good: stage 9.
+
+- **Metrics with Prometheus and Grafana** (9.11): the owner wants to study it for personal development and the résumé. Include it as a later phase in the roadmap (stage 10), explaining the concepts before using them.
 
 ## Stated directions, not yet decided
 
 - Back-end as a microservice with a well-defined architecture (stage 2).
-- Front-end separate from the back-end: confirmed by the owner on 2026-12-26. It talks to the back-end only through the REST API (see AD-021). Whether it lives in this repository or in another one is decided in stage 9.
+- Front-end separate from the back-end: confirmed by the owner on 2026-12-26. It talks to the back-end only through the REST API (see AD-021). It lives in this repository (AD-024).
 - AI proposals shown together in one list, not one card at a time, with a confirm button beside each and "confirm all" at the end (7.9; layout in stage 8).
 - A dedicated budget screen, with the current budget and the list of expenses; in a month without a budget, buttons to create a new one or use the previous month's (stage 8).
 - Preference for `UUID` as the identifier (stage 4).

@@ -188,13 +188,29 @@
 - **Date**: 2026-12-26
 - **Status**: active
 
+### AD-024
+- **Decision**: One repository (monorepo) for back-end and front-end, in `backend/` and `frontend/`. Project documents (`docs/`, `.specs/`) stay at the root.
+- **Reason**: One person develops it and most features touch both sides, so one commit changes the API and the screen together, CI can detect outdated generated API types (decision 8.4), and a portfolio reader finds everything in one place. The front-end stays separate because it only talks to the back-end through the REST API (`AD-021`).
+- **Trade-off**: Discarded two repositories (an API change becomes two commits and two PRs, and the front-end must fetch the OpenAPI document from elsewhere) and back-end at the root with a `frontend/` subfolder (lopsided structure). Accepted cost: CI must run only the side that changed, and Gradle and npm live in the same repository. Changing later means redoing CI and deployment.
+- **Scope**: Repository layout, CI, branching and deployment.
+- **Date**: 2026-12-26
+- **Status**: active
+
+### AD-025
+- **Decision**: Back-end tests on two levels besides the boundary tests (decision 3.3): unit tests of the domain without Spring or a database, and integration tests against a real PostgreSQL started by Testcontainers (`@ServiceConnection`). The AI is a fake model in these tests (decision 7.8). No coverage percentage target: each requirement has a test that proves it.
+- **Reason**: Row Level Security (`AD-014`), composite keys and Flyway migrations can only be proven on the real database.
+- **Trade-off**: Discarded H2 (no PostgreSQL RLS, and SQL may pass in tests and fail in production) and unit tests with mocks only (leave database, security and configuration untested). Accepted cost: Docker must be running and integration tests are slower. Changing later means rewriting the integration tests.
+- **Scope**: All back-end modules and CI.
+- **Date**: 2026-12-26
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: none (stages 0 to 11 are project decisions)
-- **Phase / Slice**: Stage 9 - Quality, delivery and way of working, not started (stages 0 to 8 done)
-- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 8.10 and AD-023 recorded
+- **Phase / Slice**: Stage 9 - Quality, delivery and way of working, done; next is Stage 10 - Roadmap (stages 0 to 9 done)
+- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 9.14 and AD-025 recorded
 - **In-progress** (file:line): none
-- **Next step**: stage 9, first decision (testing, CI, environments, observability, deploy, branches, one or two repositories)
+- **Next step**: stage 10, first decision (how to order the roadmap), then write `docs/ROADMAP.md`
 - **Blockers**: none
-- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 8 committed, not pushed. `skills-lock.json` also not versioned (stage 11)
+- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 9 committed, not pushed. `skills-lock.json` also not versioned (stage 11)
 - **Branch**: main
