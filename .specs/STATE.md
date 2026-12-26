@@ -148,13 +148,21 @@
 - **Date**: 2026-12-24
 - **Status**: active
 
+### AD-019
+- **Decision**: The AI never writes data. The assistant's tools only read or build proposals; the front-end shows the proposal as a card (confirm, edit, cancel) and, on confirmation, calls the same endpoints as manual entry. The server keeps no pending proposal. For changes and deletions, the card shows the real item read from the database, not the model's text.
+- **Reason**: The model can get values wrong or receive malicious input. With no write tool, confirmation is enforced by code (decisions 1.3 and 5.8), validation is the same as manual entry and there is no pending state to expire or clean.
+- **Trade-off**: Discarded a proposal stored on the server with a confirmation endpoint (atomic and no repeat on double click, but one more table, expiry and cleanup) and confirmation by conversation (the model would decide whether the user confirmed). Accepted cost: creating a category and a transaction takes two calls, so the category may remain if the second fails.
+- **Scope**: `assistant` module, API (stage 7 endpoints), front-end (stage 8) and the MCP adapter later.
+- **Date**: 2026-12-26
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: none (stages 0 to 11 are project decisions)
-- **Phase / Slice**: Stage 7 - AI, in progress (stages 0 to 6 done)
-- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 6.8 recorded in `docs/PLANNING.md`
+- **Phase / Slice**: Stage 8 - Front-end, in progress (stages 0 to 7 done)
+- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 7.11 and AD-019 recorded
 - **In-progress** (file:line): none
-- **Next step**: stage 7 (AI), decision 7.1: what uses AI in v1 and whether answers are spoken; then models and providers, confirmation flow, cost, failures and quality
+- **Next step**: stage 8 (front-end), first decision: framework (the owner's learning curve matters)
 - **Blockers**: none
-- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 6 committed, not pushed
+- **Uncommitted files**: `.agents/`, `.claude/` and `Claude outputs/` not versioned. Stages 0 to 7 committed, not pushed
 - **Branch**: main

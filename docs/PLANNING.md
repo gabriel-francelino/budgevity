@@ -11,8 +11,8 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - [x] Stage 4. Data — done
 - [x] Stage 5. Security — done
 - [x] Stage 6. API — done
-- [ ] Stage 7. Artificial intelligence — in progress
-- [ ] Stage 8. Front-end — pending
+- [x] Stage 7. Artificial intelligence — done
+- [ ] Stage 8. Front-end — in progress
 - [ ] Stage 9. Quality, delivery and way of working — pending
 - [ ] Stage 10. Roadmap — pending
 - [ ] Stage 11. Claude Code setup — pending
@@ -63,16 +63,30 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 6.6 (2026-12-24): pagination. See AD-018.
 - 6.7 (2026-12-24): OpenAPI generated from the code with springdoc (3.x line), with Swagger UI only in development. Contract-first and Spring REST Docs discarded. In the first slice with an endpoint, confirm support for Boot 4.2 and for the 6.1 versioning. Publishing it for the portfolio can be revisited in stage 9.
 - 6.8 (2026-12-24): v1 endpoints under `/api/v1`. Identity: `POST /accounts`, `/accounts/confirm`, `/accounts/confirmation-email`; `POST`, `DELETE /session`; `DELETE /sessions`; `POST /password-recovery`, `/password-reset`; `GET`, `PATCH /me`; `PUT /me/password`, `/me/ai-consent`; `GET /me/export`; `POST /me/deletion`. Transactions: `GET /transactions?from&to&categoryId&kind&page&size`; `POST /transactions`; `GET`, `PUT`, `DELETE /transactions/{id}`; `GET`, `POST /categories`; `PATCH /categories/{id}`; `POST /categories/{id}/inactivate`, `/reactivate`, `/move-transactions`. Budgeting: `GET`, `PUT`, `DELETE /budgets/{month}`; `POST /budgets/{month}/copy-previous`; `GET /monthly-summaries/{month}`. Non-CRUD actions are a `POST` with the action name (a `PATCH` with a status field discarded). `assistant` endpoints come in stage 7.
+- 7.1 (2026-12-26): input by text or by voice (a microphone button for whoever wants to speak); answers in text only in v1. Server-side TTS discarded. Reading answers aloud may come later through the browser.
+- 7.2 (2026-12-26): OpenAI as the single AI provider, starting with `gpt-6-luna` (text and tool calling) and `gpt-transcribe` (speech to text), model names in configuration. Google Gemini (its free tier lets Google use the content) and Claude plus a separate transcription provider discarded. To confirm in the first AI slice: tool calling on `gpt-6-luna` and `gpt-transcribe` support in Spring AI 2.1. Official prices checked on 2026-12-26: USD 0.10 / 0.50 per 1M input / output tokens and USD 0.0045 per minute.
+- 7.3 (2026-12-26): the AI only proposes and the screen saves through the normal endpoints. See AD-019.
+- 7.4 (2026-12-26): no conversation memory in v1; each request is independent. Short memory sent by the front-end and server-side history (would contradict 5.7) discarded.
+- 7.5 (2026-12-26): daily system-wide AI spending cap of USD 0.30, in configuration, keeping 50 requests per user per day (5.6). USD 0.50 and USD 2.00 discarded: portfolio project. Accepted: a single heavy user can almost pause the AI for everyone (worst case per user is about USD 0.25 a day).
+- 7.6 (2026-12-26): when the AI fails, fail fast (timeout and at most one retry), answer with an error `code` (AD-017) and offer manual entry. If only the text model fails, the response carries the transcribed text. Invalid model output is rejected by the same validation as manual entry. Circuit breaker (can be added later without changing the API) and a fallback provider discarded.
+- 7.7 (2026-12-26): against malicious and off-topic input, rely on the structure (AD-019, AD-014, 5.8, 5.6) plus a restricted system prompt that refuses non-financial requests, with a maximum answer size and the user's words treated as data. A classifier call before each request and keyword filters discarded.
+- 7.8 (2026-12-26): AI quality at two levels. Normal tests use a fake model (every build, no cost); a manual evaluation of about 30 Portuguese sentences with expected results, including attacks and off-topic requests, runs against the real model only on request and reports the hit count. Text first, some audio later. Manual testing only and evaluation in CI (revisit in stage 9) discarded.
+- 7.9 (2026-12-26): one request may produce up to 5 transaction proposals. The screen shows all of them together in one list, each with its own confirm (plus edit and cancel), and a "confirm all" button at the end. "Confirm all" calls `POST /transactions` item by item (AD-019): what was saved stays saved and failed items remain on screen with their error. One transaction per request and an atomic batch endpoint discarded.
+- 7.10 (2026-12-26): two assistant endpoints with the same response shape (`transcription`, `answer`, `proposals`): `POST /api/v1/assistant/text-requests` (JSON) and `POST /api/v1/assistant/voice-requests` (audio file). A single endpoint for both and transcribing in a separate call discarded. Adds to 6.8.
+- 7.11 (2026-12-26): no RAG in the application: the data is structured and totals come from queries computed by the code.
 
 ## Deferred
 
+- Short conversation memory in the assistant (7.4): revisit if real use shows the need; it only adds an optional field to the request.
+- RAG to help the development agents work on the project (not an application feature): evaluate in stage 11, comparing with plain code search, short docs and Context7.
+- Reading answers aloud with the browser's speech synthesis (7.1): out of v1, revisit in the roadmap (stage 10).
 - Single or separate repositories for back-end and front-end, and branching flow: stage 9. The direction of a separate front-end has already been stated and is addressed in stage 8.
 - Savings goals (the monthly spending goal came in with 4.8), recurring expenses and income, statement import, alerts and families or groups: out of v1 (income came in with 4.7), but part of the final vision. Revisit when building the later phases of the roadmap (stage 10). In stage 4, model the database to receive them without rework.
 - Google login (first candidate after v1): revisit in the roadmap (stage 10).
 - Email delivery service in production: stage 9.
 - A tool that looks for secrets before commit and in CI: stages 9 and 11. Where production secrets live (hosting panel): stage 9.
 - Redis for the limit counters (and, if it makes sense, sessions and cache): revisit when there is more than one instance or PostgreSQL gets heavy; comes in as a later phase of the roadmap (stage 10).
-- AI quota and daily cap value: review with the real cost of the models in stage 7.
+- AI quota and daily cap value: reviewed in 7.5 with list prices; compare with the measured cost after the first AI slice.
 - Legal review of the privacy notice and of the international data transfer (LGPD, Brazilian data protection law): before opening to the public.
 - Backup retention period, which defines when the data of a deleted account is gone for good: stage 9.
 
@@ -80,6 +94,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 
 - Back-end as a microservice with a well-defined architecture (stage 2).
 - Front-end separate from the back-end (stage 8).
+- AI proposals shown together in one list, not one card at a time, with a confirm button beside each and "confirm all" at the end (7.9; layout in stage 8).
 - A dedicated budget screen, with the current budget and the list of expenses; in a month without a budget, buttons to create a new one or use the previous month's (stage 8).
 - Preference for `UUID` as the identifier (stage 4).
 - Evaluate supporting MCPs and skills, such as Context7 and Chrome DevTools (stages 3, 8 and 11).
