@@ -17,6 +17,7 @@ Run in `backend/` (PowerShell: `.\gradlew.bat`).
 - Tests only: `./gradlew test`
 - Run on port 8080: `./gradlew bootRun`
 - Format the code: `./gradlew spotlessApply`
+- Once per clone, from the root, enable the secret hook: `git config core.hooksPath .githooks`
 - Hook tests, from the root: `node --test .githooks/hooks.test.cjs`
 
 ## Agent team (development, stage 12)

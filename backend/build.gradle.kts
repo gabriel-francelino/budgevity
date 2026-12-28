@@ -49,6 +49,9 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.test {
     useJUnitPlatform()
+    // Files outside backend/ that tests read: without this, a change to them alone skips the tests.
+    inputs.files("../.env.example", "../CLAUDE.md", "../.claude/rules/backend.md")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events(TestLogEvent.PASSED, TestLogEvent.FAILED, TestLogEvent.SKIPPED)
     }

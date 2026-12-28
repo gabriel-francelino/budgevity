@@ -2,6 +2,7 @@ package com.budgevity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,17 @@ class ProjectSetupTests {
         for (String removed : new String[] {"src", "build.gradle", "settings.gradle", "gradlew", "compose.yml"}) {
             assertThat(root.resolve(removed)).doesNotExist();
         }
+    }
+
+    @Test
+    @DisplayName("SKEL-03 SKEL-16 the Gradle wrapper is executable on Linux and macOS")
+    void gradleWrapperIsExecutable() throws Exception {
+        // The mode Git records, since a Windows checkout has no executable bit to look at.
+        Process git = new ProcessBuilder("git", "ls-files", "--stage", "gradlew").start();
+        String entry = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+
+        assertThat(git.waitFor()).isZero();
+        assertThat(entry).startsWith("100755 ");
     }
 
     @Test
