@@ -95,7 +95,7 @@ Implicit-requirement dimensions: all N/A for this scope (no input, data, authent
 ## Execution plan
 
 - [x] **S1** A new back-end starts and the bootcamp code is gone - SKEL-01, SKEL-02, SKEL-03, SKEL-12, SKEL-15
-- [ ] **S2** Modules and boundary rules fail the build on violation - SKEL-04..10
+- [x] **S2** Modules and boundary rules fail the build on violation - SKEL-04..10
 - [ ] **S3** Formatting, `.env.example`, secret refusal, commands and rules - SKEL-11, SKEL-13, SKEL-14, SKEL-16, SKEL-17
 
 **Slice gate**: `cd backend && ./gradlew test`

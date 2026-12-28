@@ -23,8 +23,14 @@ dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
+    implementation("org.springframework.modulith:spring-modulith-starter-core")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.modulith:spring-modulith-starter-test")
+    testImplementation("com.tngtech.archunit:archunit:1.5.1")
+    // Only so that the fixtures can break the "domain without JPA" rule; production has no JPA yet.
+    testImplementation("jakarta.persistence:jakarta.persistence-api")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
