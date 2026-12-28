@@ -19,7 +19,7 @@ Vertical slices: each feature delivers database, API and screen together, in dep
   - Done when: a test shows the error format and the OpenAPI document is generated.
 - [ ] **1.5 Front-end skeleton**
   - Goal: `frontend/` with Vite, React Router, TanStack Query, shadcn/ui, i18n, generated API types and the base layout with the menu (AD-020 to AD-023, decisions 8.x).
-  - Before starting: the owner approves the screen prototype (8.16); its screens are the visual reference of each feature.
+  - Before starting: the owner approves the screen prototype (8.16); its screens, saved in `docs/design/approved/`, are the visual reference of each feature.
   - Also: front-end commands in `CLAUDE.md` and front-end rules in `.claude/rules/` (decision 11.6).
   - Done when: the empty app opens on phone and computer, CI checks it and outdated API types fail the build.
 
