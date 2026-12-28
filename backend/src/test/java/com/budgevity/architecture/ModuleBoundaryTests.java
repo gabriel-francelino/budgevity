@@ -68,19 +68,16 @@ class ModuleBoundaryTests {
     }
 
     static Set<String> moduleNames(ApplicationModules modules) {
-        return modules.stream()
-                .map(module -> module.getIdentifier().toString())
-                .collect(Collectors.toSet());
+        return modules.stream().map(module -> module.getIdentifier().toString()).collect(Collectors.toSet());
     }
 
     /** What the {@code package-info} of each detected module declares. */
     static Map<String, Set<String>> declaredDependencies(String rootPackage, ApplicationModules modules) {
-        return moduleNames(modules).stream()
-                .collect(Collectors.toMap(Function.identity(), name -> {
-                    ApplicationModule declaration = packageInfo(rootPackage + "." + name)
-                            .getAnnotation(ApplicationModule.class);
-                    return Arrays.stream(declaration.allowedDependencies()).collect(Collectors.toSet());
-                }));
+        return moduleNames(modules).stream().collect(Collectors.toMap(Function.identity(), name -> {
+            ApplicationModule declaration =
+                    packageInfo(rootPackage + "." + name).getAnnotation(ApplicationModule.class);
+            return Arrays.stream(declaration.allowedDependencies()).collect(Collectors.toSet());
+        }));
     }
 
     private static Class<?> packageInfo(String packageName) {

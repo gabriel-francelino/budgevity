@@ -4,6 +4,7 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 plugins {
     java
     id("org.springframework.boot") version "4.2.1"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "com.budgevity"
@@ -32,6 +33,14 @@ dependencies {
     // Only so that the fixtures can break the "domain without JPA" rule; production has no JPA yet.
     testImplementation("jakarta.persistence:jakarta.persistence-api")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// Runs spotlessCheck as part of check, and so of build. spotlessApply rewrites the files.
+// Line endings follow .gitattributes.
+spotless {
+    java {
+        palantirJavaFormat("2.103.0")
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {

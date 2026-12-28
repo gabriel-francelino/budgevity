@@ -11,6 +11,14 @@ from scratch (the bootcamp version is at tag v0-bootcamp).
 Java 25, Spring Boot 4.2, Spring AI 2.1, PostgreSQL, Flyway.
 React, TypeScript, Vite. Monorepo: backend/ and frontend/.
 
+## Back-end commands
+Run in `backend/` (PowerShell: `.\gradlew.bat`).
+- Build, tests and format check: `./gradlew build`
+- Tests only: `./gradlew test`
+- Run on port 8080: `./gradlew bootRun`
+- Format the code: `./gradlew spotlessApply`
+- Hook tests, from the root: `node --test .githooks/hooks.test.cjs`
+
 ## Agent team (development, stage 12)
 The main session leads: it talks to the owner, runs tlc-spec-driven, commits
 and spawns only the teammates the feature needs (.claude/agents/). Teammates

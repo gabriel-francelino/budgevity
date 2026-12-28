@@ -36,8 +36,7 @@ class BoundaryRuleFixtureTests {
         // The fixture stands for the real architecture only while both declare the same.
         assertThat(ModuleBoundaryTests.declaredDependencies(root, modules(root)))
                 .isEqualTo(ModuleBoundaryTests.declaredDependencies(
-                        "com.budgevity",
-                        BoundaryRules.modules("com.budgevity", new ImportOption.DoNotIncludeTests())));
+                        "com.budgevity", BoundaryRules.modules("com.budgevity", new ImportOption.DoNotIncludeTests())));
 
         String report = String.join("\n", violations(root));
         assertThat(report)

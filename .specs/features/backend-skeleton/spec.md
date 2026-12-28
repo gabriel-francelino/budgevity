@@ -96,11 +96,11 @@ Implicit-requirement dimensions: all N/A for this scope (no input, data, authent
 
 - [x] **S1** A new back-end starts and the bootcamp code is gone - SKEL-01, SKEL-02, SKEL-03, SKEL-12, SKEL-15
 - [x] **S2** Modules and boundary rules fail the build on violation - SKEL-04..10
-- [ ] **S3** Formatting, `.env.example`, secret refusal, commands and rules - SKEL-11, SKEL-13, SKEL-14, SKEL-16, SKEL-17
+- [x] **S3** Formatting, `.env.example`, secret refusal, commands and rules - SKEL-11, SKEL-13, SKEL-14, SKEL-16, SKEL-17
 
 **Slice gate**: `cd backend && ./gradlew test`
 **Run backend**: `cd backend && ./gradlew test --rerun-tasks`
 **Run hooks**: `node --test --test-reporter=spec .githooks/hooks.test.cjs`
-**Run format**: `cd backend && f=src/main/java/com/budgevity/BadlyFormatted.java && printf 'package com.budgevity; class BadlyFormatted{   }\n' > $f; if ./gradlew build -x test >/dev/null 2>&1; then r=1; else r=0; echo 'PASS SKEL-11 a badly formatted file fails the build'; fi; rm -f $f; exit $r`
+**Run format**: `cd backend && f=src/main/java/com/budgevity/BadlyFormatted.java && printf 'package com.budgevity; class BadlyFormatted{   }\n' > $f; if ./gradlew build -x test 2>&1 | grep -q "Execution failed for task ':spotlessJavaCheck'"; then r=0; echo 'PASS SKEL-11 a badly formatted file fails the build'; else r=1; fi; rm -f $f; exit $r`
 **Run remote**: `git ls-remote --tags origin v0-bootcamp | grep -q '^029acdf' && echo 'PASS SKEL-15 origin holds v0-bootcamp at 029acdf'`
 **Build**: `if [ -d backend ]; then cd backend; fi; ./gradlew build`
