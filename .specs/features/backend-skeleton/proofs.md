@@ -1,9 +1,9 @@
 # backend-skeleton proofs
 
-**HEAD**: 3011383
+**HEAD**: 5a9fe4c
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
-**Result**: 16 pass, 6 fail
+**Result**: 18 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -17,18 +17,14 @@
 | SKEL-08 | `run backend` | pass |
 | SKEL-09 | `run backend` | pass |
 | SKEL-10 | `run backend` | pass |
-| SKEL-11 | `(none)` | **no test names it** - name a test after the requirement |
+| SKEL-11 | `run format` | pass |
 | SKEL-12 | `run backend` | pass |
 | SKEL-13 | `run backend` | pass |
 | SKEL-14 | `run hooks` | pass |
 | SKEL-15 | `run remote` | pass |
 | SKEL-16 | `run backend` | pass |
 | SKEL-17 | `run backend` | pass |
-| Run format | `cd backend && f=src/main/java/com/budgevity/BadlyFormatted.java && printf 'package com.budgevity; class BadlyF` | **fail** - exit 1 |
-| Build | `if [ -d backend ]` | **fail** - /usr/bin/bash: -c: line 2: syntax error: unexpected end of file |
-| Build | `then cd backend` | **fail** - /usr/bin/bash: -c: line 1: syntax error near unexpected token then' |
-| Build | `fi` | **fail** - /usr/bin/bash: -c: line 1: syntax error near unexpected token fi' |
-| Build | `./gradlew build` | **fail** - /usr/bin/bash: line 1: ./gradlew: No such file or directory |
+| Build | `cd backend && ./gradlew build` | pass |
 
 ## Output
 
@@ -55,11 +51,11 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 `Run hooks` - exit 0
 
 ```
-✔ SKEL-14 commit of a .env file is blocked (725.922ms)
-✔ commit of a key inside a file is blocked without printing it (638.4809ms)
-✔ commit of .env.example with placeholders passes (784.3245ms)
-✔ agent cannot skip or disable the hooks (342.8254ms)
-✔ agent can run ordinary commands (265.2494ms)
+✔ SKEL-14 commit of a .env file is blocked (696.2379ms)
+✔ commit of a key inside a file is blocked without printing it (639.6926ms)
+✔ commit of .env.example with placeholders passes (837.636ms)
+✔ agent cannot skip or disable the hooks (337.6781ms)
+✔ agent can run ordinary commands (255.7031ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -67,13 +63,13 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2851.1894
+ℹ duration_ms 2858.5772
 ```
 
-`Run format` - exit 1
+`Run format` - exit 0
 
 ```
-(no output)
+PASS SKEL-11 a badly formatted file fails the build
 ```
 
 `Run remote` - exit 0
