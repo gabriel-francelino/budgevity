@@ -45,3 +45,6 @@ out/
 .claude/settings.local.json
 Claude outputs/
 __pycache__/
+
+# Local design mockups and templates
+docs/design/*.html
