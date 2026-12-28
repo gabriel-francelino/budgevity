@@ -81,7 +81,7 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 8.5 (2026-12-26): shadcn/ui with Tailwind CSS. See AD-023.
 - 8.6 (2026-12-26): forms with React Hook Form and Zod. The back-end stays the authority on validation. Handwritten `useState` validation and TanStack Form discarded.
 - 8.7 (2026-12-26): texts with react-i18next (required by AD-003); money and dates formatted with the browser `Intl`. react-intl and Lingui discarded.
-- 8.8 (2026-12-26): layout C (rounded shapes, each item in a card, month summary on top), chosen "for now". Colors not decided: shortlist 2 (indigo), 4 (graphite and lime), 7 (market), 8 (dark market) and 9 (light notebook). Mockups in `docs/design/`.
+- 8.8 (2026-12-26): layout C (rounded shapes, each item in a card, month summary on top), chosen "for now". Colors not decided: shortlist 2 (indigo), 4 (graphite and lime), 7 (market), 8 (dark market) and 9 (light notebook). Mockups kept locally, not versioned.
 - 8.9 (2026-12-26): the home screen is where expenses are recorded (month summary, text and voice input, items to confirm, latest transactions). Menu: Home, Transactions, Budget, Account (bottom bar on phones, side on desktop). Inside Account: categories, profile, password, privacy, export. Before login: sign in, create account, confirm email, recover password. Dashboard-first and chat-first discarded.
 - 8.10 (2026-12-26): front-end folders by feature (`src/features/<feature>/`), with `components/ui` (shadcn) and `api` (generated types) shared. Folders by file type and Feature-Sliced Design discarded.
 - 9.1 (2026-12-26): monorepo with `backend/` and `frontend/`. See AD-024.
@@ -113,10 +113,19 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 11.7 (2026-12-26): agent team (Claude Code experimental feature), by the owner's choice: main session as lead (Opus), `backend-dev`, `frontend-dev` and `ai-dev` (Sonnet), `security-reviewer` and `code-reviewer` (Opus, read-only). Only the needed members are spawned; this overrides the `tlc-spec-driven` rule of building in the main window, and its verifier stays outside the team. `code-reviewer` uses Clean Code and the GoF book as a base, after analyzing what is really needed, and runs once per feature before the pull request (adds to 9.14). Accepted cost: much higher token use. No custom agents and a single model discarded.
 
 - 11.8 (2026-12-26): `java-springboot` skill (github/awesome-copilot, MIT) installed in the project, read before installing; project decisions override it (its examples use header versioning and a custom page record). Context7, Playwright and `frontend-design` stay; `spring-boot-skills` and Chrome DevTools MCP not added.
+- 8.11 (2026-12-28): color palette 4, graphite and lime, "for now". Indigo, market, dark market and light notebook not chosen.
+- 8.12 (2026-12-28): Home style approved in Figma (Instrument Sans, rounded cards, dashed border on items waiting for confirmation, lime only as highlight).
+- 8.13 (2026-12-28): access screens approved in Figma (centered, minimalist background shapes in lime, graphite and white). Sign-up asks only for email and password, no name.
+- 8.14 (2026-12-28): web first. Figma work and visual polish focus on the desktop layout; the site must still work in a phone browser, following the phone screens already drawn (8.9 and 9.14 stand). Desktop only in v1 discarded.
+- 8.15 (2026-12-28): web screens approved in Figma. Alert red (`#b3261e`) added to the palette, used only for destructive actions and errors, always with text.
+- 8.16 (2026-12-28): the screens follow the owner's template (HTML kept locally, not versioned: graphite and lime, Space Grotesk and Inter). It replaces the Figma styles of 8.12, 8.13 and 8.15, whose screen approval no longer holds. The prototype is a Claude design canvas (<https://claude.ai/artifact/5ujAfuPL8a8CX4YabZ71wE>), not Figma, whose free plan limit blocked the work; approved in 8.20. The add button floats and stays visible while scrolling.
+- 8.17 (2026-12-28): Categories is an item of the main menu, not inside Account (changes 8.9).
+- 8.18 (2026-12-28): the name is required at sign-up, along with email and password (changes 8.13); it is shown in the menu and editable in the profile. The privacy notice mentions it, and it is still never sent to OpenAI (5.7). Optional name and no name discarded.
+- 8.19 (2026-12-28): transactions are recorded only through the floating add button (text, voice or form in one window); the home screen shows the month summary, charts, latest transactions and questions (changes 8.9). A quick entry field on the home screen discarded.
+- 8.20 (2026-12-28): the owner approved the prototype, including the states (empty, loading, error, AI unavailable, daily AI limit, wrong password, expired link) and the transaction filters in a single bar (period, category, kind, "Limpar" and "Aplicar filtros"), with custom dates only for a custom period and applied filters shown as removable chips. Web only; phone screens follow 8.14.
 
 ## Deferred
 
-- Color palette (8.8): choose among 2, 4, 7, 8 and 9 in `docs/design/` before the first front-end screen slice. Also open: dashed border on items waiting for confirmation.
 - Short conversation memory in the assistant (7.4): revisit if real use shows the need; it only adds an optional field to the request.
 - RAG to help the development agents (11.9, 2026-12-26): not used now; code search, short docs and Context7 are enough for a small repository. Implement later if needed, for instance if agents spend a lot just locating code.
 - Reading answers aloud with the browser's speech synthesis (7.1): out of v1, revisit in the roadmap (stage 10).
