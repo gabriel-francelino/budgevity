@@ -10,10 +10,15 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/block-hook-bypass.cjs"]
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-hook-bypass.cjs"
+            ]
           }
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "figma@claude-plugins-official": true
   }
 }
