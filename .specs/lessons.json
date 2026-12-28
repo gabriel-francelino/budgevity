@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 2,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "ac_gap::check the executable bit git records for shell scripts git ls files s a windows checkout hides that they cannot run on linux",
+      "text": "Check the executable bit git records for shell scripts (git ls-files -s): a Windows checkout hides that they cannot run on Linux.",
+      "signal": "ac_gap",
+      "scope": "build",
+      "status": "candidate",
+      "features": [
+        "backend-skeleton"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "SKEL-03 backend/gradlew mode (build)"
+      ],
+      "created": "2026-12-28T18:58:05Z",
+      "last_seen": "2026-12-28T18:58:05Z"
+    }
+  ]
+}
