@@ -26,12 +26,15 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
     implementation("org.springframework.modulith:spring-modulith-starter-core")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.flywaydb:flyway-database-postgresql")
+    runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("com.tngtech.archunit:archunit:1.5.1")
-    // Only so that the fixtures can break the "domain without JPA" rule; production has no JPA yet.
-    testImplementation("jakarta.persistence:jakarta.persistence-api")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -50,7 +53,8 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.test {
     useJUnitPlatform()
     // Files outside backend/ that tests read: without this, a change to them alone skips the tests.
-    inputs.files("../.env.example", "../CLAUDE.md", "../.claude/rules/backend.md")
+    inputs.files("../.env.example", "../CLAUDE.md", "../.claude/rules/backend.md",
+        "../database/init/01-create-users.sh")
         .withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events(TestLogEvent.PASSED, TestLogEvent.FAILED, TestLogEvent.SKIPPED)

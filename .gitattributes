@@ -2,3 +2,5 @@
 *.bat text eol=crlf
 *.jar binary
 .githooks/* text eol=lf
+# The database init script runs in a Linux container.
+*.sh text eol=lf
