@@ -4,7 +4,7 @@ Vertical slices: each feature delivers database, API and screen together, in dep
 
 ## Phase 1. Foundation
 
-- [ ] **1.1 Back-end skeleton**
+- [x] **1.1 Back-end skeleton**
   - Goal: replace the bootcamp code with `backend/`, the four modules and the boundary tests (AD-001, AD-024, decisions 3.x).
   - Also: build and test commands in `CLAUDE.md`, Gradle showing each test name and back-end rules in `.claude/rules/` with `paths:` (decision 11.6).
   - Done when: the application starts, Modulith and ArchUnit tests pass, formatting is checked and `.env.example` exists.

@@ -207,10 +207,10 @@
 ## Handoff
 
 - **Feature**: backend-skeleton (roadmap 1.1), `.specs/features/backend-skeleton/`
-- **Phase / Slice**: built and verified; waiting for the owner to try it
+- **Phase / Slice**: done; approved by the owner on 2026-12-29
 - **Completed**: S1, S2, S3, proofs 18/18, verifier finding closed, code review done
 - **In-progress** (file:line): none
-- **Next step**: after the owner approves, tick 1.1 in `docs/ROADMAP.md`, push and open the pull request; then feature 1.2
+- **Next step**: the owner merges the pull request of `feat/backend-skeleton`; then specify feature 1.2 (database) on a new branch from `main`
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: feat/backend-skeleton
