@@ -35,7 +35,7 @@ const agent = (command) =>
     encoding: 'utf8',
   }).status;
 
-test('commit of a .env file is blocked', () => {
+test('SKEL-14 commit of a .env file is blocked', () => {
   const result = commit({ '.env': 'X=1\n' });
   assert.notStrictEqual(result.status, 0);
   assert.match(result.stderr, /\.env: this kind of file/);

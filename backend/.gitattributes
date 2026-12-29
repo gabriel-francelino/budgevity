@@ -1,0 +1,2 @@
+# LF in every checkout, so that the formatting check sees the same files on Windows and on Linux.
+*.java text eol=lf

@@ -206,11 +206,11 @@
 
 ## Handoff
 
-- **Feature**: none (stages 0 to 11 are project decisions)
-- **Phase / Slice**: Stage 9 - Quality, delivery and way of working, planning done (stages 0 to 11); next is Stage 12 - Development
-- **Completed**: tlc-spec-driven skill installed, `docs/PLANNING.md`, `.specs/STATE.md`, `/continuar`, decisions up to 9.14 and AD-025 recorded
+- **Feature**: backend-skeleton (roadmap 1.1), `.specs/features/backend-skeleton/`
+- **Phase / Slice**: done; approved by the owner on 2026-12-29
+- **Completed**: S1, S2, S3, proofs 18/18, verifier finding closed, code review done
 - **In-progress** (file:line): none
-- **Next step**: stage 12, specify feature 1.1 (back-end skeleton, `docs/ROADMAP.md`) with `tlc-spec-driven`, on its own branch
+- **Next step**: the owner merges the pull request of `feat/backend-skeleton`; then specify feature 1.2 (database) on a new branch from `main`
 - **Blockers**: none
-- **Uncommitted files**: none (`Claude outputs/` is ignored). Stages 0 to 11 committed, not pushed
-- **Branch**: main
+- **Uncommitted files**: none
+- **Branch**: feat/backend-skeleton

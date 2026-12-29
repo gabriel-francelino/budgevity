@@ -1,0 +1,62 @@
+import org.gradle.api.tasks.testing.logging.TestLogEvent
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
+plugins {
+    java
+    id("org.springframework.boot") version "4.2.1"
+    id("com.diffplug.spotless") version "8.12.0"
+}
+
+group = "com.budgevity"
+version = "0.0.1-SNAPSHOT"
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation(platform(SpringBootPlugin.BOM_COORDINATES))
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
+    implementation("org.springframework.modulith:spring-modulith-starter-core")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.modulith:spring-modulith-starter-test")
+    testImplementation("com.tngtech.archunit:archunit:1.5.1")
+    // Only so that the fixtures can break the "domain without JPA" rule; production has no JPA yet.
+    testImplementation("jakarta.persistence:jakarta.persistence-api")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// Runs spotlessCheck as part of check, and so of build. spotlessApply rewrites the files.
+// Line endings follow .gitattributes.
+spotless {
+    java {
+        palantirJavaFormat("2.103.0")
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+}
+
+tasks.test {
+    useJUnitPlatform()
+    // Files outside backend/ that tests read: without this, a change to them alone skips the tests.
+    inputs.files("../.env.example", "../CLAUDE.md", "../.claude/rules/backend.md")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    testLogging {
+        events(TestLogEvent.PASSED, TestLogEvent.FAILED, TestLogEvent.SKIPPED)
+    }
+    // Effective build settings, so that tests assert what Gradle applies rather than the script text.
+    systemProperty("budgevity.build.group", project.group.toString())
+    systemProperty("budgevity.build.toolchain", java.toolchain.languageVersion.get().asInt())
+    systemProperty("budgevity.build.loggedTestEvents", testLogging.events.joinToString(",") { it.name })
+}

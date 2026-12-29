@@ -4,12 +4,13 @@ Vertical slices: each feature delivers database, API and screen together, in dep
 
 ## Phase 1. Foundation
 
-- [ ] **1.1 Back-end skeleton**
+- [x] **1.1 Back-end skeleton**
   - Goal: replace the bootcamp code with `backend/`, the four modules and the boundary tests (AD-001, AD-024, decisions 3.x).
   - Also: build and test commands in `CLAUDE.md`, Gradle showing each test name and back-end rules in `.claude/rules/` with `paths:` (decision 11.6).
   - Done when: the application starts, Modulith and ArchUnit tests pass, formatting is checked and `.env.example` exists.
 - [ ] **1.2 Database**
   - Goal: PostgreSQL in `compose.yml`, Flyway, a migration user and an application user without special privileges (AD-008, AD-014).
+  - Also: the spec replaces three temporary checks of 1.1: no `compose.yml` at the root (SKEL-02), no `DataSource` (SKEL-03) and a comment-only `.env.example` (SKEL-13).
   - Done when: a Testcontainers test applies the migrations and connects as the application user.
 - [ ] **1.3 Continuous integration**
   - Goal: GitHub Actions, Dependabot and protection of `main` (decisions 9.2, 9.5, 9.13).
