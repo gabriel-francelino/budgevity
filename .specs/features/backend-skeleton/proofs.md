@@ -1,6 +1,6 @@
 # backend-skeleton proofs
 
-**HEAD**: ad91012
+**HEAD**: 16139e0
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 18 pass, 0 fail
@@ -43,7 +43,7 @@ ModuleBoundaryTests > SKEL-05 SKEL-06 SKEL-07 the production modules keep their 
 
 ModuleBoundaryTests > SKEL-06 each module declares only the dependencies that AD-006 allows PASSED
 
-BUILD SUCCESSFUL in 15s
+BUILD SUCCESSFUL in 20s
 4 actionable tasks: 4 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 ```
@@ -51,11 +51,11 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 `Run hooks` - exit 0
 
 ```
-✔ SKEL-14 commit of a .env file is blocked (621.7998ms)
-✔ commit of a key inside a file is blocked without printing it (668.5844ms)
-✔ commit of .env.example with placeholders passes (929.9339ms)
-✔ agent cannot skip or disable the hooks (339.7612ms)
-✔ agent can run ordinary commands (257.1099ms)
+✔ SKEL-14 commit of a .env file is blocked (801.9285ms)
+✔ commit of a key inside a file is blocked without printing it (649.2998ms)
+✔ commit of .env.example with placeholders passes (764.0486ms)
+✔ agent cannot skip or disable the hooks (322.6503ms)
+✔ agent can run ordinary commands (287.2909ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -63,7 +63,7 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2905.0406
+ℹ duration_ms 3019.9258
 ```
 
 `Run format` - exit 0
