@@ -123,6 +123,9 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 8.18 (2026-12-28): the name is required at sign-up, along with email and password (changes 8.13); it is shown in the menu and editable in the profile. The privacy notice mentions it, and it is still never sent to OpenAI (5.7). Optional name and no name discarded.
 - 8.19 (2026-12-28): transactions are recorded only through the floating add button (text, voice or form in one window); the home screen shows the month summary, charts, latest transactions and questions (changes 8.9). A quick entry field on the home screen discarded.
 - 8.20 (2026-12-28): the owner approved the prototype, including the states (empty, loading, error, AI unavailable, daily AI limit, wrong password, expired link) and the transaction filters in a single bar (period, category, kind, "Limpar" and "Aplicar filtros"), with custom dates only for a custom period and applied filters shown as removable chips. Web only; phone screens follow 8.14.
+- 12.1 (2026-12-29): PostgreSQL 18, not 19, which was released on 2026-11-19 and is still at 19.0. Revisit before there is real data.
+- 12.2 (2026-12-29): in development, `bootRun` starts the database through `spring-boot-docker-compose`, with the service labeled to be ignored for connections, so the application never receives the container's superuser. A separate `docker compose up` discarded.
+- 12.3 (2026-12-29): one database schema for all modules. See AD-026.
 
 ## Deferred
 
