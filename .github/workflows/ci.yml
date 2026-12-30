@@ -19,7 +19,7 @@ concurrency:
 jobs:
   changes:
     name: What changed
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       tests: ${{ steps.changes.outputs.tests }}
@@ -36,7 +36,7 @@ jobs:
     name: Back-end build
     needs: changes
     if: needs.changes.outputs.tests == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +55,7 @@ jobs:
     name: bootRun test
     needs: changes
     if: needs.changes.outputs.tests == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,7 +72,7 @@ jobs:
     name: Hook and CI script tests
     needs: changes
     if: needs.changes.outputs.tests == 'true'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,7 +85,7 @@ jobs:
     needs: [changes, backend, bootrun, scripts]
     # Without this a failure above would skip this job, and GitHub counts a skipped check as passed.
     if: always()
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
