@@ -31,9 +31,11 @@ class ProjectSetupTests {
         Path root = BACKEND.getParent();
 
         assertThat(root.resolve("CLAUDE.md")).as("repository root").isRegularFile();
-        for (String removed : new String[] {"src", "build.gradle", "settings.gradle", "gradlew", "compose.yml"}) {
+        for (String removed : new String[] {"src", "build.gradle", "settings.gradle", "gradlew"}) {
             assertThat(root.resolve(removed)).doesNotExist();
         }
+        // The compose.yml of today is not the bootcamp one, which ran MySQL.
+        assertThat(root.resolve("compose.yml")).content().doesNotContainIgnoringCase("mysql");
     }
 
     @Test

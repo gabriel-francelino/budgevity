@@ -30,6 +30,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
+    // Starts compose.yml on bootRun. Left out of the packaged jar and of the tests.
+    // bootJar resolves this configuration on its own, so it needs the BOM too.
+    developmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
+    developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
@@ -54,11 +58,13 @@ tasks.test {
     useJUnitPlatform()
     // Files outside backend/ that tests read: without this, a change to them alone skips the tests.
     inputs.files("../.env.example", "../CLAUDE.md", "../.claude/rules/backend.md",
-        "../database/init/01-create-users.sh")
+        "../database/init/01-create-users.sh", "../compose.yml")
         .withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events(TestLogEvent.PASSED, TestLogEvent.FAILED, TestLogEvent.SKIPPED)
     }
+    // The tests never load the developer's .env: this points application.properties at no file.
+    systemProperty("budgevity.env-file", "build/no-env-file")
     // Effective build settings, so that tests assert what Gradle applies rather than the script text.
     systemProperty("budgevity.build.group", project.group.toString())
     systemProperty("budgevity.build.toolchain", java.toolchain.languageVersion.get().asInt())

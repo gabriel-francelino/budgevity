@@ -1,0 +1,32 @@
+# The local database. `./gradlew bootRun` starts it (spring-boot-docker-compose).
+# Ctrl+C on bootRun may leave it running: `docker compose stop` stops it and keeps the data.
+name: budgevity
+
+services:
+  database:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: budgevity_admin
+      POSTGRES_DB: budgevity
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?set it in .env, see .env.example}
+      # Read by database/init, which creates the two users of the application.
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?set it in .env, see .env.example}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set it in .env, see .env.example}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # The image keeps its data in a version subdirectory of this path.
+      - database-data:/var/lib/postgresql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the temporary server that runs the init scripts listens only on the socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "budgevity_admin", "-d", "budgevity"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+    labels:
+      # Spring Boot would connect as the admin user; the users come from application.properties.
+      org.springframework.boot.ignore: "true"
+
+volumes:
+  database-data:
