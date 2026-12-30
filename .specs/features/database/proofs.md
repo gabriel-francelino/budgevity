@@ -1,6 +1,6 @@
 # database proofs
 
-**HEAD**: 1bb71fd
+**HEAD**: 5d02a60
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe -o pipefail
 **Result**: 24 pass, 0 fail
@@ -44,9 +44,9 @@ ModuleBoundaryTests > SKEL-05 SKEL-06 SKEL-07 the production modules keep their 
 
 ModuleBoundaryTests > SKEL-06 each module declares only the dependencies that AD-006 allows PASSED
 
-2026-12-30T13:24:09.188-03:00  INFO 17192 --- [budgevity] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-12-30T13:24:09.189-03:00  INFO 17192 --- [budgevity] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
-2026-12-30T13:24:09.219-03:00  INFO 17192 --- [budgevity] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-12-30T15:29:47.654-03:00  INFO 34708 --- [budgevity] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T15:29:47.655-03:00  INFO 34708 --- [budgevity] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-30T15:29:47.688-03:00  INFO 34708 --- [budgevity] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
 
 BUILD SUCCESSFUL in 1m 3s
 4 actionable tasks: 4 executed
@@ -58,11 +58,11 @@ Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot lo
 
 ```
 ▶ bootRun and its database
-  ✔ DB-04 without DB_ADMIN_PASSWORD Compose refuses its file and names the variable (3445.2695ms)
-  ✔ DB-21 bootRun with .env.example copied as it is creates no database (9986.3922ms)
-  ✔ DB-01 bootRun starts the PostgreSQL 18 of compose.yml and listens on port 8080 (37493.4598ms)
-  ✔ DB-03 data written before a restart is still in the database (38941.4646ms)
-✔ bootRun and its database (93429.3591ms)
+  ✔ DB-04 without DB_ADMIN_PASSWORD Compose refuses its file and names the variable (3369.6419ms)
+  ✔ DB-21 bootRun with .env.example copied as it is creates no database (9683.7846ms)
+  ✔ DB-01 bootRun starts the PostgreSQL 18 of compose.yml and listens on port 8080 (34030.9608ms)
+  ✔ DB-03 data written before a restart is still in the database (40712.7591ms)
+✔ bootRun and its database (91747.4457ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -70,19 +70,19 @@ Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot lo
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 93558.0002
+ℹ duration_ms 91840.7216
 ```
 
 `Run hooks` - exit 0
 
 ```
-✔ SKEL-14 commit of a .env file is blocked (904.1275ms)
-✔ commit of a key inside a file is blocked without printing it (735.9984ms)
-✔ commit of .env.example with placeholders passes (775.9948ms)
-✔ DB-22 commit of a real database password in .env.example is blocked without printing it (2560.7784ms)
-✔ DB-22 commit of the .env.example of the repository passes (897.5011ms)
-✔ agent cannot skip or disable the hooks (327.2084ms)
-✔ agent can run ordinary commands (328.8098ms)
+✔ SKEL-14 commit of a .env file is blocked (725.2631ms)
+✔ commit of a key inside a file is blocked without printing it (634.2954ms)
+✔ commit of .env.example with placeholders passes (930.3785ms)
+✔ DB-22 commit of a real database password in .env.example is blocked without printing it (2741.9374ms)
+✔ DB-22 commit of the .env.example of the repository passes (723.4124ms)
+✔ agent cannot skip or disable the hooks (340.1173ms)
+✔ agent can run ordinary commands (280.5154ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -90,5 +90,5 @@ Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot lo
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 6895.3213
+ℹ duration_ms 6509.9924
 ```
