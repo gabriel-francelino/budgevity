@@ -215,10 +215,10 @@
 ## Handoff
 
 - **Feature**: database (roadmap 1.2), `.specs/features/database/`
-- **Phase / Slice**: Execute; S1 to S3 done; proofs and verification next
-- **Completed**: feature 1.1 merged (pull request 3)
+- **Phase / Slice**: built and verified; waiting for the owner to try it
+- **Completed**: S1, S2, S3, fix pass; proofs 24/24, verifier finding closed, security and code reviews done
 - **In-progress** (file:line): none
-- **Next step**: run the proofs, the verifier and the reviews
-- **Blockers**: Docker Desktop must be running to build and test
+- **Next step**: after the owner approves, tick 1.2 in `docs/ROADMAP.md`, run the proofs again, push and open the pull request; then feature 1.3
+- **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: feat/database
