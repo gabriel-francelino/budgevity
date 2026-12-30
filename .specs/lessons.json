@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 2,
+  "next_id": 3,
   "lessons": [
     {
       "id": "L-001",
@@ -22,6 +22,24 @@
       ],
       "created": "2026-12-28T18:58:05Z",
       "last_seen": "2026-12-28T18:58:05Z"
+    },
+    {
+      "id": "L-002",
+      "key": "ac_gap::test that a secret stays out of the logs with a value the framework rejects or interprets such as one with name its error message may quote the value",
+      "text": "Test that a secret stays out of the logs with a value the framework rejects or interprets, such as one with ${name}: its error message may quote the value.",
+      "signal": "ac_gap",
+      "scope": "security",
+      "status": "candidate",
+      "features": [
+        "database"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "DB-19 RequiredDatabasePasswords.java:27 (security)"
+      ],
+      "created": "2026-12-30T16:26:50Z",
+      "last_seen": "2026-12-30T16:26:50Z"
     }
   ]
 }

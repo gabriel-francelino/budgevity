@@ -20,6 +20,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: SKEL-03 backend/gradlew mode (build)
 - last seen: 2026-12-28T18:58:05Z
 
+### L-002 - Test that a secret stays out of the logs with a value the framework rejects or interprets, such as one with ${name}: its error message may quote the value.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `security` · harmful: 0
+- features: database
+- evidence: DB-19 RequiredDatabasePasswords.java:27 (security)
+- last seen: 2026-12-30T16:26:50Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

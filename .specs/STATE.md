@@ -204,13 +204,21 @@
 - **Date**: 2026-12-26
 - **Status**: active
 
+### AD-026
+- **Decision**: The tables of all modules live in one PostgreSQL schema, with a single Flyway migration history.
+- **Reason**: One developer and one deployment (`AD-004`). Spring Modulith already protects the module boundaries in the code, and one schema keeps the grants, the composite keys across modules (decision 4.10) and the migrations simple.
+- **Trade-off**: Discarded one schema per module (boundaries visible in the database and an easier extraction, but grants and configuration per schema). Accepted cost: the database does not show which module owns a table, and splitting later means moving every table.
+- **Scope**: Schema and migrations of all modules, database users.
+- **Date**: 2026-12-29
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: backend-skeleton (roadmap 1.1), `.specs/features/backend-skeleton/`
-- **Phase / Slice**: done; approved by the owner on 2026-12-29
-- **Completed**: S1, S2, S3, proofs 18/18, verifier finding closed, code review done
+- **Feature**: database (roadmap 1.2), `.specs/features/database/`
+- **Phase / Slice**: done; approved by the owner on 2026-12-30
+- **Completed**: S1, S2, S3, fix pass; proofs 24/24, verifier finding closed, security and code reviews done
 - **In-progress** (file:line): none
-- **Next step**: the owner merges the pull request of `feat/backend-skeleton`; then specify feature 1.2 (database) on a new branch from `main`
+- **Next step**: the owner merges the pull request of `feat/database`; then specify feature 1.3 (continuous integration) on a new branch from `main`
 - **Blockers**: none
 - **Uncommitted files**: none
-- **Branch**: feat/backend-skeleton
+- **Branch**: feat/database

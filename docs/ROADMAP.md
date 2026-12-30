@@ -8,15 +8,17 @@ Vertical slices: each feature delivers database, API and screen together, in dep
   - Goal: replace the bootcamp code with `backend/`, the four modules and the boundary tests (AD-001, AD-024, decisions 3.x).
   - Also: build and test commands in `CLAUDE.md`, Gradle showing each test name and back-end rules in `.claude/rules/` with `paths:` (decision 11.6).
   - Done when: the application starts, Modulith and ArchUnit tests pass, formatting is checked and `.env.example` exists.
-- [ ] **1.2 Database**
+- [x] **1.2 Database**
   - Goal: PostgreSQL in `compose.yml`, Flyway, a migration user and an application user without special privileges (AD-008, AD-014).
   - Also: the spec replaces three temporary checks of 1.1: no `compose.yml` at the root (SKEL-02), no `DataSource` (SKEL-03) and a comment-only `.env.example` (SKEL-13).
   - Done when: a Testcontainers test applies the migrations and connects as the application user.
 - [ ] **1.3 Continuous integration**
   - Goal: GitHub Actions, Dependabot and protection of `main` (decisions 9.2, 9.5, 9.13).
+  - Also: `backend/bootrun.test.cjs` is a step of its own, never in parallel with the build: both use port 8080.
   - Done when: a pull request with a failing test cannot be merged.
 - [ ] **1.4 API base**
   - Goal: `/api/v1` versioning, `ProblemDetail` errors, OpenAPI, request identifier in logs and health endpoint (decisions 6.x, 9.11).
+  - Also: Actuator exposes only `health`, since the environment holds the database passwords (security review of 1.2).
   - Done when: a test shows the error format and the OpenAPI document is generated.
 - [ ] **1.5 Front-end skeleton**
   - Goal: `frontend/` with Vite, React Router, TanStack Query, shadcn/ui, i18n, generated API types and the base layout with the menu (AD-020 to AD-023, decisions 8.x).
@@ -43,6 +45,7 @@ Vertical slices: each feature delivers database, API and screen together, in dep
 
 - [ ] **3.1 Default categories**
   - Goal: each new user receives their own categories, protected by Row Level Security (AD-010, AD-014).
+  - Also: a test that reads the database catalog and fails for a table without Row Level Security outside an explicit list, a view without `security_invoker` or a `SECURITY DEFINER` function (security review of 1.2).
   - Done when: a test proves that one user cannot read another's categories, even without a `where`.
 - [ ] **3.2 Record a transaction by hand**
   - Goal: expense and income, shown on the home screen with the latest transactions (AD-011).

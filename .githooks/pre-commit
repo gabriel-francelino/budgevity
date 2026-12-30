@@ -20,6 +20,9 @@ const SECRETS = [
   ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
 ];
 
+// In .env.example a database password may only be empty or the dummy value.
+const EXAMPLE_PASSWORD = /^[#\s]*(export\s+)?DB_\w*PASSWORD\s*=(?!\s*(change-me)?\s*$)/i;
+
 const staged = git('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z')
   .split('\0')
   .filter(Boolean);
@@ -32,7 +35,11 @@ for (const file of staged) {
   }
   const content = git('show', `:${file}`);
   if (content.includes('\0')) continue; // binary
+  const isExample = /(^|\/)\.env\.example$/i.test(file);
   content.split('\n').forEach((line, index) => {
+    if (isExample && EXAMPLE_PASSWORD.test(line)) {
+      problems.push(`${file}:${index + 1}: only the dummy value change-me is allowed`);
+    }
     for (const [name, pattern] of SECRETS) {
       // The value is never printed.
       if (pattern.test(line)) problems.push(`${file}:${index + 1}: looks like a ${name}`);

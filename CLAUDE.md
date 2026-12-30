@@ -15,7 +15,11 @@ React, TypeScript, Vite. Monorepo: backend/ and frontend/.
 Run in `backend/` (PowerShell: `.\gradlew.bat`).
 - Build, tests and format check: `./gradlew build`
 - Tests only: `./gradlew test`
-- Run on port 8080: `./gradlew bootRun`
+- Run on port 8080: `./gradlew bootRun` (also starts the database; `docker compose stop`, from the root, stops it)
+- Docker must be running for the tests and for `bootRun`.
+- Once per clone, copy `.env.example` to `.env` and set the passwords (letters and digits only).
+- Recreate the local database, from the root: `docker compose down -v` (deletes its data; needed after changing a password)
+- `bootRun` test, from the root: `node --test backend/bootrun.test.cjs`
 - Format the code: `./gradlew spotlessApply`
 - Once per clone, from the root, enable the secret hook: `git config core.hooksPath .githooks`
 - Hook tests, from the root: `node --test .githooks/hooks.test.cjs`
