@@ -53,6 +53,27 @@ test('commit of .env.example with placeholders passes', () => {
   assert.strictEqual(result.status, 0, result.stderr);
 });
 
+test('DB-22 commit of a real database password in .env.example is blocked without printing it', () => {
+  const password = ['Aa1', 'real', 'password'].join('');
+  for (const line of [
+    `DB_APP_PASSWORD=${password}`,
+    `DB_ADMIN_PASSWORD = ${password}`,
+    `# DB_MIGRATION_PASSWORD=${password}`,
+    `DB_APP_PASSWORD=change-me${password}`,
+  ]) {
+    const result = commit({ '.env.example': `# Comment\n${line}\r\n` });
+    assert.notStrictEqual(result.status, 0, line);
+    assert.match(result.stderr, /\.env\.example:2: only the dummy value/);
+    assert.ok(!result.stderr.includes(password));
+  }
+});
+
+test('DB-22 commit of the .env.example of the repository passes', () => {
+  const example = fs.readFileSync(path.join(__dirname, '..', '.env.example'), 'utf8');
+  const result = commit({ '.env.example': example });
+  assert.strictEqual(result.status, 0, result.stderr);
+});
+
 test('agent cannot skip or disable the hooks', () => {
   for (const command of [
     'git commit --no-verify -m "x"',
