@@ -214,11 +214,11 @@
 
 ## Handoff
 
-- **Feature**: database (roadmap 1.2), `.specs/features/database/`
-- **Phase / Slice**: done; approved by the owner on 2026-12-30
-- **Completed**: S1, S2, S3, fix pass; proofs 24/24, verifier finding closed, security and code reviews done
+- **Feature**: continuous-integration (roadmap 1.3), `.specs/features/continuous-integration/`
+- **Phase / Slice**: Execute; spec and the three actions on GitHub approved on 2026-12-30 (push and pull request of this branch, trial pull request, repository settings); S1 next
+- **Completed**: feature 1.2 merged (pull request 4)
 - **In-progress** (file:line): none
-- **Next step**: the owner merges the pull request of `feat/database`; then specify feature 1.3 (continuous integration) on a new branch from `main`
+- **Next step**: build S1
 - **Blockers**: none
 - **Uncommitted files**: none
-- **Branch**: feat/database
+- **Branch**: feat/continuous-integration

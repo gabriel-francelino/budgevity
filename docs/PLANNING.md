@@ -126,6 +126,9 @@ Decisions that are hard to reverse live in `.specs/STATE.md` (`AD-NNN`). The oth
 - 12.1 (2026-12-29): PostgreSQL 18, not 19, which was released on 2026-11-19 and is still at 19.0. Revisit before there is real data.
 - 12.2 (2026-12-29): in development, `bootRun` starts the database through `spring-boot-docker-compose`, with the service labeled to be ignored for connections, so the application never receives the container's superuser. A separate `docker compose up` discarded.
 - 12.3 (2026-12-29): one database schema for all modules. See AD-026.
+- 12.4 (2026-12-30): the protection of `main` (pull request and green CI) also applies to the administrator. A bypass for the administrator discarded.
+- 12.5 (2026-12-30): a pull request does not have to be updated when `main` changes before its merge. Always requiring it discarded: only one person merges, and each Dependabot pull request would run again.
+- 12.6 (2026-12-30): GitHub deletes a branch after its merge.
 
 ## Deferred
 
