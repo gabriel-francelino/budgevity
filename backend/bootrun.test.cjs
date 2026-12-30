@@ -18,12 +18,17 @@ const WINDOWS = process.platform === 'win32';
 const PROJECT = `budgevity-test-${crypto.randomBytes(4).toString('hex')}`;
 const APP_PORT = 8080;
 const DATABASE_PORT = 5432;
+// compose.yml is the one place that names the image.
+const IMAGE = fs.readFileSync(path.join(ROOT, 'compose.yml'), 'utf8').match(/^\s+image:\s*(\S+)/m)[1];
 
 // Nothing inherited may decide the passwords, the database or the Compose project.
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !/^(DB_|SPRING_|COMPOSE_|BUDGEVITY_)/i.test(name)),
 );
 env.COMPOSE_PROJECT_NAME = PROJECT;
+// The test stops the database itself. Without this, the shutdown hook of an application ended by
+// SIGTERM (Linux) would run `docker compose stop` while the test runs `compose down`.
+env.SPRING_DOCKER_COMPOSE_LIFECYCLEMANAGEMENT = 'start-only';
 
 let copy; // the temporary repository
 let application; // the running `gradlew bootRun`
@@ -34,8 +39,7 @@ test('bootRun and its database', { timeout: 900_000 }, async (t) => {
 
   t.after(cleanUp);
   process.once('SIGINT', () => {
-    cleanUp();
-    process.exit(130);
+    cleanUp().finally(() => process.exit(130));
   });
   copy = copyRepository();
 
@@ -63,13 +67,41 @@ test('bootRun and its database', { timeout: 900_000 }, async (t) => {
     assert.equal(containers.stdout.trim(), '');
   });
 
+  await t.test('DB-21 bootRun with .env.example copied as it is creates no database', async () => {
+    const envFile = path.join(copy, '.env');
+    const filled = fs.readFileSync(envFile, 'utf8');
+    // The project name is added so that, if the refusal failed, the owner's volume would still be safe.
+    const example = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8');
+    fs.writeFileSync(envFile, `${example}\nCOMPOSE_PROJECT_NAME=${PROJECT}\n`);
+    try {
+      const run = launch();
+      const deadline = Date.now() + 420_000;
+      while (!run.exited) {
+        assert.ok(Date.now() < deadline, `bootRun did not end:\n${run.output}`);
+        await sleep(250);
+      }
+      application = undefined;
+      assert.match(run.output, /Set the DB_(ADMIN|MIGRATION|APP)_PASSWORD variable: it still has the dummy value/);
+
+      const label = `label=com.docker.compose.project=${PROJECT}`;
+      for (const args of [['ps', '--all', '--quiet'], ['volume', 'ls', '--quiet']]) {
+        const left = spawnSync('docker', [...args, '--filter', label], { encoding: 'utf8' });
+        assert.equal(left.status, 0, left.stderr);
+        assert.equal(left.stdout.trim(), '');
+      }
+    } finally {
+      killApplication();
+      fs.writeFileSync(envFile, filled);
+    }
+  });
+
   await t.test('DB-01 bootRun starts the PostgreSQL 18 of compose.yml and listens on port 8080', async () => {
     await startApplication();
 
     const containers = compose('ps', '--format', 'json').trim().split('\n').map((line) => JSON.parse(line));
     assert.equal(containers.length, 1);
     assert.equal(containers[0].Service, 'database');
-    assert.equal(containers[0].Image, 'postgres:18.7');
+    assert.equal(containers[0].Image, IMAGE);
     assert.equal(containers[0].State, 'running');
     assert.match(sql('SHOW server_version'), /^18\./);
     // The application reached this database: it applied the migrations there.
@@ -123,24 +155,29 @@ function copyRepository() {
   return directory;
 }
 
-/** Starts bootRun and waits until the application answers. */
-async function startApplication() {
+/** Starts bootRun. The result says whether it ended and holds the end of its output. */
+function launch() {
   // With the Gradle daemon, which saves some 25 s per start. When its client dies, the daemon cancels
   // the build and ends the application.
   const args = ['bootRun', '--console=plain'];
   const [command, commandArgs] = WINDOWS ? ['cmd.exe', ['/d', '/c', '.\\gradlew.bat', ...args]] : ['./gradlew', args];
   const child = spawn(command, commandArgs, { cwd: path.join(copy, 'backend'), env, detached: !WINDOWS });
   application = child;
-  let output = '';
-  let exited = false;
-  const collect = (chunk) => (output = (output + chunk).slice(-8000));
+  const run = { output: '', exited: false };
+  const collect = (chunk) => (run.output = (run.output + chunk).slice(-8000));
   child.stdout.on('data', collect);
   child.stderr.on('data', collect);
-  child.on('close', () => (exited = true));
+  child.on('close', () => (run.exited = true));
+  return run;
+}
+
+/** Starts bootRun and waits until the application answers. */
+async function startApplication() {
+  const run = launch();
 
   const deadline = Date.now() + 420_000;
   while (Date.now() < deadline) {
-    assert.ok(!exited, `bootRun ended before the application answered:\n${output}`);
+    assert.ok(!run.exited, `bootRun ended before the application answered:\n${run.output}`);
     try {
       const response = await fetch(`http://localhost:${APP_PORT}/`, { signal: AbortSignal.timeout(2000) });
       assert.equal(response.status, 404);
@@ -150,10 +187,13 @@ async function startApplication() {
       await sleep(250);
     }
   }
-  assert.fail(`the application did not answer on port ${APP_PORT}:\n${output}`);
+  assert.fail(`the application did not answer on port ${APP_PORT}:\n${run.output}`);
 }
 
-/** Ends bootRun and what it started. It is a forced stop: the database container keeps running. */
+/**
+ * Ends bootRun. The Gradle daemon then ends the application: by force on Windows, and with SIGTERM on
+ * Linux, where its shutdown hook runs. Either way the database container keeps running (start-only).
+ */
 function killApplication() {
   if (!application) return;
   if (WINDOWS) {
@@ -196,8 +236,16 @@ function sql(statement) {
   ).trim();
 }
 
-function cleanUp() {
-  killApplication();
+async function cleanUp() {
+  try {
+    // Waits for the application to end too, so that nothing of it outlives the database or the copy.
+    if (application) await stopApplication();
+  } finally {
+    removeProject();
+  }
+}
+
+function removeProject() {
   if (!copy) return;
   const down = spawnSync('docker', ['compose', '-p', PROJECT, 'down', '-v'], { cwd: copy, env, encoding: 'utf8' });
   // The files of a just killed process can stay locked for a moment on Windows.

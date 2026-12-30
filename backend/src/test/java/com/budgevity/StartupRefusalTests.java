@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.context.event.ApplicationPreparedEvent;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.web.server.context.WebServerInitializedEvent;
@@ -54,6 +56,22 @@ class StartupRefusalTests {
         properties.put(variable, "");
 
         assertRefused(properties).hasStackTraceContaining("Set the " + variable + " variable");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DB_ADMIN_PASSWORD", "DB_MIGRATION_PASSWORD", "DB_APP_PASSWORD"})
+    @DisplayName("DB-21 a password with the dummy value of .env.example stops the startup, before Compose would start")
+    void dummyPasswordStopsTheStartup(String variable) {
+        Map<String, String> properties = properties();
+        properties.put(variable, "change-me");
+        // spring-boot-docker-compose starts the database on this event, so it must never be published.
+        AtomicBoolean prepared = new AtomicBoolean();
+        ApplicationListener<ApplicationPreparedEvent> listener = event -> prepared.set(true);
+
+        assertThatThrownBy(() -> start(properties, listener).close())
+                .hasMessageContaining("Set the " + variable + " variable: it still has the dummy value change-me");
+
+        assertThat(prepared).isFalse();
     }
 
     @Test
@@ -111,6 +129,28 @@ class StartupRefusalTests {
             assertThat(exists("bypass_rls", "public.flyway_schema_history")).isTrue();
         } finally {
             execute("bypass_rls", "DROP ROLE only_bypass");
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BYPASSRLS", "SUPERUSER"})
+    @DisplayName("DB-08 the application does not start as a member of a role that Row Level Security does not bind")
+    void memberOfAPrivilegedRoleStopsTheStartup(String attribute) throws SQLException {
+        String suffix = attribute.toLowerCase(Locale.ROOT);
+        String database = "member_of_" + suffix;
+        String privileged = "privileged_" + suffix;
+        String member = "member_" + suffix;
+        TestDatabase.createDatabase(database);
+        execute(
+                database,
+                "CREATE ROLE " + privileged + " NOLOGIN " + attribute,
+                "CREATE ROLE " + member + " LOGIN PASSWORD '" + ROLE_PASSWORD + "' IN ROLE " + privileged);
+        try {
+            assertRefused(propertiesFor(database, member))
+                    .hasStackTraceContaining("database user \"" + member
+                            + "\" is a member of a role that is a superuser or has BYPASSRLS");
+        } finally {
+            execute(database, "DROP ROLE " + member, "DROP ROLE " + privileged);
         }
     }
 
@@ -215,6 +255,20 @@ class StartupRefusalTests {
 
         assertThat(output.getAll()).contains("is a superuser");
         assertHoldsNoPassword(output.getAll() + failure);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DB_MIGRATION_PASSWORD", "DB_APP_PASSWORD"})
+    @ExtendWith(OutputCaptureExtension.class)
+    @DisplayName("DB-19 a password that reads as a placeholder is refused without showing any part of it")
+    void passwordWithAPlaceholderIsNotLogged(String variable, CapturedOutput output) {
+        Map<String, String> properties = properties();
+        properties.put(variable, "Zq7head${nope}Wv9tail");
+
+        String failure = stackTraceOfTheRefusal(properties);
+
+        assertThat(failure).contains("The " + variable + " variable cannot be read");
+        assertThat(output.getAll() + failure).doesNotContain("Zq7head", "nope", "Wv9tail");
     }
 
     private static void assertHoldsNoPassword(String text) {

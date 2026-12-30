@@ -1,5 +1,8 @@
 package com.budgevity;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -12,6 +15,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
+import org.yaml.snakeyaml.Yaml;
 
 /**
  * The one PostgreSQL shared by the integration tests, prepared by the same init script as
@@ -106,6 +110,19 @@ final class TestDatabase {
         return DriverManager.getConnection(CONTAINER.getJdbcUrl(), APP_USER, APP_PASSWORD);
     }
 
+    /** The image of development, so that compose.yml is the one place that names it. */
+    private static String imageOfCompose() {
+        Path compose = Path.of("").toAbsolutePath().resolveSibling("compose.yml");
+        try {
+            Map<?, ?> content = new Yaml().load(Files.readString(compose));
+            Map<?, ?> services = (Map<?, ?>) content.get("services");
+            Map<?, ?> database = (Map<?, ?>) services.get("database");
+            return database.get("image").toString();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private static String randomPassword() {
         return "p'\"$ " + UUID.randomUUID();
     }
@@ -113,7 +130,7 @@ final class TestDatabase {
     private static PostgreSQLContainer start() {
         // Gradle runs the tests with backend/ as the working directory.
         Path initScript = Path.of("").toAbsolutePath().resolveSibling("database/init/01-create-users.sh");
-        PostgreSQLContainer container = new PostgreSQLContainer("postgres:18.7")
+        PostgreSQLContainer container = new PostgreSQLContainer(imageOfCompose())
                 .withDatabaseName("budgevity")
                 .withUsername(ADMIN_USER)
                 .withPassword(ADMIN_PASSWORD)

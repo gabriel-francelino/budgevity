@@ -18,6 +18,7 @@ The back-end has no database, and every feature from sign-up on stores data. Fea
 | Business tables (users, categories, transactions, budgets) | Each comes with its feature |
 | Row Level Security policies and the per-transaction user setting | Feature 3.1, with the first financial table |
 | `Money`, `UserId`, UUID v7 library, Lombok | Come with the first entity |
+| Automatic test that every financial table has Row Level Security | Feature 3.1, noted in `docs/ROADMAP.md` |
 | Health endpoint | Feature 1.4 |
 | Tests in GitHub Actions | Feature 1.3 |
 | Production database, backups | Predefined for publishing (decision 9.9) |
@@ -30,7 +31,7 @@ The back-end has no database, and every feature from sign-up on stores data. Fea
 | --- | --- | --- |
 | N1 | The application connects as a superuser, as the owner of the tables or as a user that bypasses Row Level Security | DB-06, DB-07, DB-08 |
 | N2 | The application user creates, alters or drops tables | DB-09 |
-| N3 | A real password enters git or shows in the logs | DB-17, DB-18, DB-19 |
+| N3 | A real password enters git or shows in the logs | DB-17, DB-18, DB-19, DB-22 |
 | N4 | The application starts with a missing password, or with a pending or broken migration | DB-04, DB-13, DB-14, DB-15 |
 
 ## External behavior
@@ -58,6 +59,9 @@ Only what no quoted reply settles.
 - Q3 Where the tables of the modules live: "Um schema só (Recommended)" - criteria DB-10 / AD-026
 - Q4 What must never happen (four items proposed): "A lista está boa (Recommended)" - criteria DB-04, DB-06, DB-07, DB-08, DB-09, DB-13, DB-14, DB-15, DB-17, DB-18, DB-19
 - Q5 Names of the `.env` variables, `DB_ADMIN_PASSWORD`, `DB_MIGRATION_PASSWORD` and `DB_APP_PASSWORD` proposed: "Aprovado, pode baixar e começar a construir" - criteria DB-04, DB-17
+- Q6 After the security review, the application refuses the password `change-me`: "Aprovado, pode incluir os três" - criteria DB-21
+- Q7 After the security review, the commit hook blocks a real password in `.env.example`: "Aprovado, pode incluir os três" - criteria DB-22
+- Q8 After the security review, a rule requires Row Level Security for new financial tables, with an automatic test noted in feature 3.1: "Aprovado, pode incluir os três" - criteria DB-23 / Out of Scope
 
 ## User Stories
 
@@ -122,6 +126,9 @@ Only what no quoted reply settles.
 2. **DB-18** The `compose.yml` file, the application configuration and the database init script SHALL hold no password and no default for one.
 3. **DB-19** WHEN the application starts, or fails to connect, THEN its logs SHALL not contain any database password.
 4. **DB-20** The `CLAUDE.md` file SHALL say that Docker must be running, that `.env` comes from `.env.example`, and how to recreate the local database.
+5. **DB-21** IF a database password has the dummy value `change-me` THEN the application SHALL not start, SHALL name the variable and SHALL not create the local database.
+6. **DB-22** IF a commit puts a database password other than `change-me` in `.env.example` THEN the pre-commit hook SHALL refuse it without printing the value.
+7. **DB-23** The back-end rules in `.claude/rules/backend.md` SHALL require Row Level Security for new tables with financial data, and forbid views and functions that bypass it.
 
 **Independent Test**: Follow `CLAUDE.md` on a clean clone.
 
@@ -142,4 +149,5 @@ Implicit-requirement dimensions: failure states DB-04, DB-05, DB-08, DB-14, DB-1
 **Slice gate**: `cd backend && ./gradlew test`
 **Run backend**: `cd backend && ./gradlew test --rerun-tasks`
 **Run bootrun**: `node --test --test-reporter=spec backend/bootrun.test.cjs`
+**Run hooks**: `node --test --test-reporter=spec .githooks/hooks.test.cjs`
 **Build**: `cd backend && ./gradlew build`

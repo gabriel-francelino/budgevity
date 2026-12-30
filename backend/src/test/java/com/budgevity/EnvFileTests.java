@@ -29,7 +29,9 @@ class EnvFileTests {
         // Loads application.properties, which imports the file, and starts nothing else.
         SpringApplication application = new SpringApplication(Nothing.class);
         application.setWebApplicationType(WebApplicationType.NONE);
-        try (ConfigurableApplicationContext context = application.run("--budgevity.env-file=" + envFile)) {
+        // The passwords are checked on every start, even of this bare application.
+        try (ConfigurableApplicationContext context =
+                application.run(TestDatabase.applicationArguments("--budgevity.env-file=" + envFile))) {
             assertThat(context.getEnvironment().getProperty("ONLY_IN_THE_FILE")).isEqualTo("abc123");
             assertThat(context.getEnvironment().getProperty(variable.getKey())).isEqualTo(variable.getValue());
         }

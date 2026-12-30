@@ -106,6 +106,13 @@ class RepositoryFilesTests {
         assertThat(frontMatter).containsExactly("paths:", "  - \"backend/**\"");
     }
 
+    @Test
+    @DisplayName("DB-23 the back-end rules require Row Level Security for new financial tables")
+    void backendRulesRequireRowLevelSecurity() {
+        assertThat(read(".claude/rules/backend.md"))
+                .contains("ENABLE ROW LEVEL SECURITY", "security_invoker", "SECURITY DEFINER");
+    }
+
     private static Map<String, Map<String, Object>> services() {
         Map<String, Map<String, Map<String, Object>>> compose = new Yaml().load(read("compose.yml"));
         return compose.get("services");
