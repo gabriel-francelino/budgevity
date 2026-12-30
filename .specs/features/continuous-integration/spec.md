@@ -131,7 +131,7 @@ Implicit-requirement dimensions: failure states CI-05, CI-06; auth boundaries CI
 
 ## Execution plan
 
-- [ ] **S1** Each pull request runs the checks on Linux, with one final check `CI` - CI-01, CI-02, CI-03, CI-04, CI-05, CI-11, CI-12, CI-13
+- [x] **S1** Each pull request runs the checks on Linux, with one final check `CI` - CI-01, CI-02, CI-03, CI-04, CI-05, CI-11, CI-12, CI-13
 - [ ] **S2** GitHub refuses to merge into `main` what did not pass - CI-06, CI-07, CI-08, CI-09, CI-10
 - [ ] **S3** Dependabot reports outdated and vulnerable dependencies - CI-14, CI-15
 

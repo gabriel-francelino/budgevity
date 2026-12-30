@@ -1,0 +1,96 @@
+# Runs every check on Linux. Only the job "CI" is required to merge into main.
+name: Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Reads the code and nothing else. No job uses a secret.
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request replaces the run of the previous one.
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      tests: ${{ steps.changes.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit and its parents.
+          fetch-depth: 2
+          persist-credentials: false
+      - id: changes
+        run: node .github/ci.cjs changes | tee -a "$GITHUB_OUTPUT"
+
+  backend:
+    name: Back-end build
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - run: ./gradlew build
+        working-directory: backend
+
+  # A job of its own, on another machine: this test and the build both use port 8080.
+  bootrun:
+    name: bootRun test
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - run: node --test --test-reporter=spec backend/bootrun.test.cjs
+
+  scripts:
+    name: Hook and CI script tests
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --test --test-reporter=spec .githooks/hooks.test.cjs .github/ci.test.cjs
+
+  ci:
+    name: CI
+    needs: [changes, backend, bootrun, scripts]
+    # Without this a failure above would skip this job, and GitHub counts a skipped check as passed.
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node .github/ci.cjs verdict
+        env:
+          NEEDS: ${{ toJSON(needs) }}

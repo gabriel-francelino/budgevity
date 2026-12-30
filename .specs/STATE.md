@@ -215,10 +215,10 @@
 ## Handoff
 
 - **Feature**: continuous-integration (roadmap 1.3), `.specs/features/continuous-integration/`
-- **Phase / Slice**: Execute; spec and the three actions on GitHub approved on 2026-12-30 (push and pull request of this branch, trial pull request, repository settings); S1 next
+- **Phase / Slice**: Execute; spec and the three actions on GitHub approved on 2026-12-30 (push and pull request of this branch, trial pull request, repository settings); S1 done, S2 next
 - **Completed**: feature 1.2 merged (pull request 4)
 - **In-progress** (file:line): none
-- **Next step**: build S1
+- **Next step**: see the checks pass on Linux in the pull request, then build S2
 - **Blockers**: none
 - **Uncommitted files**: none
 - **Branch**: feat/continuous-integration
