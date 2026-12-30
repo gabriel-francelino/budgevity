@@ -65,6 +65,8 @@ tasks.test {
     }
     // The tests never load the developer's .env: this points application.properties at no file.
     systemProperty("budgevity.env-file", "build/no-env-file")
+    // Nor the passwords of the shell, so that a test can leave one out.
+    listOf("DB_ADMIN_PASSWORD", "DB_MIGRATION_PASSWORD", "DB_APP_PASSWORD").forEach { environment.remove(it) }
     // Effective build settings, so that tests assert what Gradle applies rather than the script text.
     systemProperty("budgevity.build.group", project.group.toString())
     systemProperty("budgevity.build.toolchain", java.toolchain.languageVersion.get().asInt())

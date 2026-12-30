@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -67,6 +68,26 @@ final class TestDatabase {
     /** The JDBC URL of another database in the same server. */
     static String urlOf(String database) {
         return CONTAINER.getJdbcUrl().replace("/" + CONTAINER.getDatabaseName(), "/" + database);
+    }
+
+    /** Every password of the shared database, by the name of its variable. */
+    static Map<String, String> passwords() {
+        return Map.of(
+                "DB_ADMIN_PASSWORD", ADMIN_PASSWORD,
+                "DB_MIGRATION_PASSWORD", MIGRATION_PASSWORD,
+                "DB_APP_PASSWORD", APP_PASSWORD);
+    }
+
+    /** An empty database of its own for a test, owned by the migration user like the real one. */
+    static void createDatabase(String name) throws SQLException {
+        try (Connection admin = asAdmin();
+                Statement statement = admin.createStatement()) {
+            statement.execute("CREATE DATABASE " + name + " OWNER " + MIGRATION_USER);
+        }
+    }
+
+    static Connection asAdmin(String database) throws SQLException {
+        return DriverManager.getConnection(urlOf(database), ADMIN_USER, ADMIN_PASSWORD);
     }
 
     static Connection asAdmin() throws SQLException {

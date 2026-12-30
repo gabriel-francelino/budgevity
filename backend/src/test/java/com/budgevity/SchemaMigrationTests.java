@@ -28,10 +28,7 @@ class SchemaMigrationTests {
     @DisplayName("DB-13 the application applies every pending migration before it accepts requests")
     void appliesPendingMigrationsBeforeAcceptingRequests() throws SQLException {
         // An empty database of its own, so that every migration is pending at startup.
-        try (Connection admin = TestDatabase.asAdmin();
-                Statement statement = admin.createStatement()) {
-            statement.execute("CREATE DATABASE pending_migrations OWNER " + TestDatabase.MIGRATION_USER);
-        }
+        TestDatabase.createDatabase("pending_migrations");
         String url = TestDatabase.urlOf("pending_migrations");
         AtomicReference<List<String>> appliedWhenServing = new AtomicReference<>();
         SpringApplication application = new SpringApplication(BudgevityApplication.class);

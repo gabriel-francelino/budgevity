@@ -39,6 +39,30 @@ test('bootRun and its database', { timeout: 900_000 }, async (t) => {
   });
   copy = copyRepository();
 
+  await t.test('DB-04 without DB_ADMIN_PASSWORD Compose refuses its file and names the variable', () => {
+    const envFile = path.join(copy, '.env');
+    const filled = fs.readFileSync(envFile, 'utf8');
+    const config = () =>
+      spawnSync('docker', ['compose', '-p', PROJECT, 'config', '--quiet'], { cwd: copy, env, encoding: 'utf8' });
+    // With every password the file is accepted, so what fails below is the password that was taken out.
+    assert.equal(config().status, 0, config().stderr);
+
+    // Compose reads the .env beside compose.yml, here the one of the copy, never the developer's.
+    for (const replacement of ['', 'DB_ADMIN_PASSWORD=\n']) {
+      fs.writeFileSync(envFile, filled.replace(/^DB_ADMIN_PASSWORD=.*\n/m, replacement));
+      const result = config();
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /DB_ADMIN_PASSWORD/);
+    }
+    fs.writeFileSync(envFile, filled);
+
+    const containers = spawnSync(
+      'docker', ['ps', '--all', '--quiet', '--filter', `label=com.docker.compose.project=${PROJECT}`],
+      { encoding: 'utf8' },
+    );
+    assert.equal(containers.stdout.trim(), '');
+  });
+
   await t.test('DB-01 bootRun starts the PostgreSQL 18 of compose.yml and listens on port 8080', async () => {
     await startApplication();
 

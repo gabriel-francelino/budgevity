@@ -137,7 +137,7 @@ Implicit-requirement dimensions: failure states DB-04, DB-05, DB-08, DB-14, DB-1
 
 - [x] **S1** The application starts on a PostgreSQL 18 with both users and applies migrations; the integration tests use the same init script as `compose.yml` - DB-06, DB-07, DB-09, DB-10, DB-11, DB-12, DB-13, DB-16
 - [x] **S2** `bootRun` starts the database, with `.env` and its documentation - DB-01, DB-02, DB-03, DB-17, DB-18, DB-20
-- [ ] **S3** The application refuses to start in an unsafe or broken state - DB-04, DB-05, DB-08, DB-14, DB-15, DB-19
+- [x] **S3** The application refuses to start in an unsafe or broken state - DB-04, DB-05, DB-08, DB-14, DB-15, DB-19
 
 **Slice gate**: `cd backend && ./gradlew test`
 **Run backend**: `cd backend && ./gradlew test --rerun-tasks`
